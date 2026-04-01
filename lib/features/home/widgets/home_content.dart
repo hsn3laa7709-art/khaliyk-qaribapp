@@ -11,9 +11,8 @@ import '../../../core/models/property_model.dart';
 import '../../property_details/screens/property_details_screen.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../providers/home_provider.dart';
-import 'large_property_card.dart';
 import 'property_card.dart';
-import 'add_property_card.dart';
+import 'large_property_card.dart';
 import '../screens/university_properties_screen.dart';
 
 import 'package:motareb/core/services/ad_service.dart';
@@ -386,6 +385,10 @@ class HomeContent extends StatelessWidget {
                 Expanded(
                   child: TextField(
                     textAlign: TextAlign.right,
+                    textInputAction: TextInputAction.search,
+                    onSubmitted: (_) {
+                      FocusScope.of(context).unfocus();
+                    },
                     onChanged: (value) {
                       context.read<HomeProvider>().setSearchQuery(value);
                     },
@@ -406,25 +409,30 @@ class HomeContent extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         // Search Button with Gradient Design (Moved from inside search bar)
-        Container(
-          height: 50,
-          width: 50,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF39BB5E), Color(0xFF008695)],
-              begin: Alignment.centerRight,
-              end: Alignment.centerLeft,
-            ),
-            borderRadius: BorderRadius.circular(15),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF008695).withValues(alpha: 0.3),
-                blurRadius: 10,
-                offset: const Offset(0, 5),
+        GestureDetector(
+          onTap: () {
+            FocusScope.of(context).unfocus();
+          },
+          child: Container(
+            height: 50,
+            width: 50,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF39BB5E), Color(0xFF008695)],
+                begin: Alignment.centerRight,
+                end: Alignment.centerLeft,
               ),
-            ],
+              borderRadius: BorderRadius.circular(15),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF008695).withValues(alpha: 0.3),
+                  blurRadius: 10,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+            ),
+            child: const Icon(Icons.search_rounded, color: Colors.white),
           ),
-          child: const Icon(Icons.search_rounded, color: Colors.white),
         ),
       ],
     );
@@ -474,21 +482,14 @@ class HomeContent extends StatelessWidget {
   }
 
   Widget _buildFeaturedList(BuildContext context, List<Property> properties) {
-    final bool isOwner = context.watch<AuthProvider>().isOwner;
-    final int extraCount = isOwner ? 1 : 0;
-
     return SizedBox(
       height: 280,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        itemCount: properties.length + extraCount,
+        itemCount: properties.length,
         separatorBuilder: (_, __) => const SizedBox(width: 15),
         itemBuilder: (context, index) {
-          if (isOwner && index == 0) {
-            return const AddPropertyCard(width: 206);
-          }
-          final propertyIndex = isOwner ? index - 1 : index;
-          return PropertyCard(property: properties[propertyIndex]);
+          return PropertyCard(property: properties[index]);
         },
       ),
     );
@@ -498,22 +499,13 @@ class HomeContent extends StatelessWidget {
     BuildContext context,
     List<Property> properties,
   ) {
-    final bool isOwner = context.watch<AuthProvider>().isOwner;
-    final int extraItems = isOwner ? 1 : 0;
     final totalItems =
         properties.length +
-        extraItems +
-        ((properties.length + extraItems) ~/ 5);
+        (properties.length ~/ 5);
 
     return SliverList(
       delegate: SliverChildBuilderDelegate((context, index) {
-        if (isOwner && index == 0) {
-          return const AddPropertyCard(height: 100, isHorizontal: false);
-        }
-
-        final int adjustedIndex = isOwner ? index - 1 : index;
-
-        if ((adjustedIndex + 1) % 6 == 0) {
+        if ((index + 1) % 6 == 0) {
           return Padding(
             padding: const EdgeInsets.only(bottom: 15),
             child: AdService().getAdWidget(
@@ -523,7 +515,7 @@ class HomeContent extends StatelessWidget {
           );
         }
 
-        final propertyIndex = adjustedIndex - (adjustedIndex ~/ 6);
+        final propertyIndex = index - (index ~/ 6);
         if (propertyIndex < 0 || propertyIndex >= properties.length)
           return const SizedBox.shrink();
 
@@ -681,23 +673,16 @@ class HomeContent extends StatelessWidget {
         ),
       ];
     }
-    final bool isOwner = context.watch<AuthProvider>().isOwner;
-    final int extraCount = isOwner ? 1 : 0;
-
     return [
       SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         sliver: SliverList(
           delegate: SliverChildBuilderDelegate((context, index) {
-            if (isOwner && index == 0) {
-              return const AddPropertyCard(height: 250, isHorizontal: false);
-            }
-            final propertyIndex = isOwner ? index - 1 : index;
             return Padding(
               padding: const EdgeInsets.only(bottom: 20),
-              child: LargePropertyCard(property: properties[propertyIndex]),
+              child: LargePropertyCard(property: properties[index]),
             );
-          }, childCount: properties.length + extraCount),
+          }, childCount: properties.length),
         ),
       ),
     ];

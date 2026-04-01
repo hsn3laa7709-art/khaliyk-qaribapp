@@ -15,7 +15,6 @@ class AuthProvider extends ChangeNotifier {
         _user = null;
         _userData = null;
         _isAdmin = false;
-        _isOwner = false;
       }
       notifyListeners();
     });
@@ -24,14 +23,14 @@ class AuthProvider extends ChangeNotifier {
   User? _user;
   Map<String, dynamic>? _userData;
   bool _isAdmin = false;
-  bool _isOwner = false;
+
   bool _isLoading = false;
   String? _errorMessage;
 
   User? get user => _user;
   Map<String, dynamic>? get userData => _userData;
   bool get isAdmin => _isAdmin;
-  bool get isOwner => _isOwner;
+
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   bool get isAuthenticated => _user != null;
@@ -58,7 +57,6 @@ class AuthProvider extends ChangeNotifier {
   Future<void> _fetchUserRolesAndData() async {
     try {
       _isAdmin = await _authService.isAdmin();
-      _isOwner = await _authService.isOwner();
       _userData = await _authService.getUserData();
     } catch (e) {
       debugPrint('Error fetching user roles: $e');
@@ -92,15 +90,37 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> signInWithGoogle({bool isOwner = false}) async {
+  Future<void> signInWithGoogle() async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      final userCredential = await _authService.signInWithGoogle(
-        isOwner: isOwner,
-      );
+      final userCredential = await _authService.signInWithGoogle();
+      if (userCredential != null) {
+        _user = _authService.getCurrentUser();
+        await _fetchUserRolesAndData();
+      }
+    } catch (e) {
+      if (e is FirebaseAuthException) {
+        _errorMessage = e.message;
+      } else {
+        _errorMessage = e.toString();
+      }
+      rethrow;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> signInWithApple() async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final userCredential = await _authService.signInWithApple();
       if (userCredential != null) {
         _user = _authService.getCurrentUser();
         await _fetchUserRolesAndData();
@@ -146,7 +166,6 @@ class AuthProvider extends ChangeNotifier {
     required String email,
     required String password,
     required String name,
-    required bool isOwner,
   }) async {
     _isLoading = true;
     _errorMessage = null;
@@ -157,7 +176,6 @@ class AuthProvider extends ChangeNotifier {
         email: email,
         password: password,
         name: name,
-        isOwner: isOwner,
       );
       _user = _authService.getCurrentUser();
       await _fetchUserRolesAndData();
@@ -174,6 +192,29 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  Future<void> deleteAccount() async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      await _authService.deleteAccount();
+      _user = null;
+      _userData = null;
+      _isAdmin = false;
+    } catch (e) {
+      if (e is FirebaseAuthException) {
+        _errorMessage = e.message;
+      } else {
+        _errorMessage = e.toString();
+      }
+      rethrow;
+    } finally {
+      if (hasListeners) {
+        _isLoading = false;
+        notifyListeners();
+      }
+    }
+  }
+
   Future<void> signOut() async {
     _isLoading = true;
     notifyListeners();
@@ -182,7 +223,6 @@ class AuthProvider extends ChangeNotifier {
       _user = null;
       _userData = null;
       _isAdmin = false;
-      _isOwner = false;
     } catch (e) {
       _errorMessage = e.toString();
     } finally {

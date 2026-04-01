@@ -165,7 +165,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get termsOfService => 'شروط الخدمة';
 
   @override
-  String get contactUs => 'اتصل بنا';
+  String get contactUs => 'تواصل معنا';
 
   @override
   String get aboutUs => 'من نحن';
@@ -319,6 +319,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get delete => 'حذف';
+
+  @override
+  String get deleteAccount => 'حذف الحساب';
+
+  @override
+  String get deleteAccountConfirmation => 'هل أنت متأكد أنك تريد حذف حسابك؟';
+
+  @override
+  String get deleteAccountWarning =>
+      'سيتم حذف جميع بياناتك وحجوزاتك بشكل دائم ولا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String get deleteAccountSuccess => 'تم حذف الحساب بنجاح';
+
+  @override
+  String get deleteAccountError =>
+      'حدث خطأ أثناء حذف الحساب. يرجى المحاولة مرة أخرى.';
 
   @override
   String get edit => 'تعديل';
@@ -691,13 +708,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get selectDatesError => 'الرجاء اختيار التواريخ';
 
   @override
-  String get bookingRequest => 'طلب حجز';
+  String get bookingRequest => 'صفحة التأكيد';
 
   @override
-  String get underReview => 'قيد المراجعة';
+  String get underReview => 'Non-refundable viewing reservation fee';
 
   @override
-  String get reviewNotice => 'طلبك قيد المراجعة';
+  String get reviewNotice => 'Paid directly to property owner';
 
   @override
   String get monthlyPriceLabel => 'السعر الشهري';
@@ -774,7 +791,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notesHint => 'أدخل ملاحظاتك';
 
   @override
-  String get submitRequest => 'ادفع العربون';
+  String get submitRequest => 'حجز الموعد';
 
   @override
   String get pickPhotoHint => 'اضغط لاختيار صورة';
@@ -844,6 +861,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get continueWithGoogle => 'المتابعة باستخدام جوجل';
 
   @override
+  String get continueWithApple => 'المتابعة باستخدام Apple';
+
+  @override
+  String get appleLoginSuccess => 'تم تسجيل الدخول بحساب Apple بنجاح';
+
+  @override
   String get continueAsGuest => 'المتابعة كزائر';
 
   @override
@@ -874,7 +897,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get techSupport => 'الدعم الفني';
 
   @override
-  String get requiredDeposit => 'العربون المطلوب';
+  String get requiredDeposit => 'Non-refundable service fee المطلوب';
 
   @override
   String get noBookings => 'لا يوجد حجوزات';
@@ -883,17 +906,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get booked => 'تم الحجز';
 
   @override
-  String get idVerificationTitle => 'تأكيد الهوية (مطلوب)';
+  String get idVerificationTitle => 'مطلوب للتأكيد';
 
   @override
-  String get idVerificationDesc =>
-      'يرجى رفع صورة واضحة لوجه وخلف البطاقة الشخصية لمتابعة الحجز';
+  String get idVerificationDesc => '';
 
   @override
-  String get idFront => 'وجه البطاقة';
+  String get idFront => 'وجه';
 
   @override
-  String get idBack => 'خلف البطاقة';
+  String get idBack => 'خلف';
 
   @override
   String get tapToUpload => 'إضغط للرفع';
@@ -920,7 +942,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get propertyLabel => 'العقار';
 
   @override
-  String get depositAmount => 'المبلغ المطلوب الآن (العربون)';
+  String get depositAmount =>
+      'المبلغ المطلوب الآن (Non-refundable service fee)';
 
   @override
   String get remainingAmount => 'المبلغ المتبقي للإدارة لاحقاً';

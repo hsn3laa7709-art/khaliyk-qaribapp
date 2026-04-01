@@ -722,6 +722,36 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get delete;
 
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete your account?'**
+  String get deleteAccountConfirmation;
+
+  /// No description provided for @deleteAccountWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'All your data and bookings will be permanently deleted and this action cannot be undone.'**
+  String get deleteAccountWarning;
+
+  /// No description provided for @deleteAccountSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deleted successfully'**
+  String get deleteAccountSuccess;
+
+  /// No description provided for @deleteAccountError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error deleting account. Please try again.'**
+  String get deleteAccountError;
+
   /// No description provided for @edit.
   ///
   /// In en, this message translates to:
@@ -1445,19 +1475,19 @@ abstract class AppLocalizations {
   /// No description provided for @bookingRequest.
   ///
   /// In en, this message translates to:
-  /// **'Booking Request'**
+  /// **'Confirmation Page'**
   String get bookingRequest;
 
   /// No description provided for @underReview.
   ///
   /// In en, this message translates to:
-  /// **'Under Review'**
+  /// **'Non-refundable viewing reservation fee'**
   String get underReview;
 
   /// No description provided for @reviewNotice.
   ///
   /// In en, this message translates to:
-  /// **'Your request is under review'**
+  /// **'Paid directly to property owner'**
   String get reviewNotice;
 
   /// No description provided for @monthlyPriceLabel.
@@ -1607,7 +1637,7 @@ abstract class AppLocalizations {
   /// No description provided for @submitRequest.
   ///
   /// In en, this message translates to:
-  /// **'Pay Deposit'**
+  /// **'Book an appointment'**
   String get submitRequest;
 
   /// No description provided for @pickPhotoHint.
@@ -1736,6 +1766,18 @@ abstract class AppLocalizations {
   /// **'Continue with Google'**
   String get continueWithGoogle;
 
+  /// No description provided for @continueWithApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Apple'**
+  String get continueWithApple;
+
+  /// No description provided for @appleLoginSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple Login Successful'**
+  String get appleLoginSuccess;
+
   /// No description provided for @continueAsGuest.
   ///
   /// In en, this message translates to:
@@ -1799,7 +1841,7 @@ abstract class AppLocalizations {
   /// No description provided for @requiredDeposit.
   ///
   /// In en, this message translates to:
-  /// **'Required Deposit'**
+  /// **'Required Reservation Fee'**
   String get requiredDeposit;
 
   /// No description provided for @noBookings.
@@ -1817,25 +1859,25 @@ abstract class AppLocalizations {
   /// No description provided for @idVerificationTitle.
   ///
   /// In en, this message translates to:
-  /// **'Identity Confirmation (Required)'**
+  /// **'Required for Confirmation'**
   String get idVerificationTitle;
 
   /// No description provided for @idVerificationDesc.
   ///
   /// In en, this message translates to:
-  /// **'Please upload a clear photo of the front and back of your National ID to proceed.'**
+  /// **''**
   String get idVerificationDesc;
 
   /// No description provided for @idFront.
   ///
   /// In en, this message translates to:
-  /// **'Front Side'**
+  /// **'Front'**
   String get idFront;
 
   /// No description provided for @idBack.
   ///
   /// In en, this message translates to:
-  /// **'Back Side'**
+  /// **'Back'**
   String get idBack;
 
   /// No description provided for @tapToUpload.
@@ -1883,7 +1925,7 @@ abstract class AppLocalizations {
   /// No description provided for @depositAmount.
   ///
   /// In en, this message translates to:
-  /// **'Required Amount Now (Deposit)'**
+  /// **'Required Amount Now (Reservation Fee)'**
   String get depositAmount;
 
   /// No description provided for @remainingAmount.

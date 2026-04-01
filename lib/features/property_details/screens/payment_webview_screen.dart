@@ -123,7 +123,9 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
   /// Checks the URL for Paymob success/fail callbacks
   /// Returns TRUE if we need to prevent navigation (intercept).
   bool _checkUrl(String url) {
-    debugPrint('PaymentWebView Intercepting URL: $url');
+    // debugPrint('PaymentWebView Intercepting URL: $url');
+    // Only print domain for safety
+    debugPrint('PaymentWebView Intercepting URL: ${Uri.parse(url).host}');
 
     // Paymob Iframe usually redirects to a callback URL after completion.
     // We only want to intercept if the URL is a redirection AWAY from Paymob's domain,

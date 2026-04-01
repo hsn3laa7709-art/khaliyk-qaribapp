@@ -11,7 +11,7 @@ import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../../../utils/custom_snackbar.dart';
 import '../../../utils/error_handler.dart';
-import '../widgets/user_type_dialog.dart';
+
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -70,21 +70,37 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _signInWithGoogle() async {
-    // Show Selection Dialog first
-    final bool? isOwner = await showDialog<bool>(
-      context: context,
-      barrierDismissible: true,
-      builder: (context) => const UserTypeDialog(),
-    );
-
-    if (isOwner == null) return; // User cancelled
-
     try {
-      await context.read<AuthProvider>().signInWithGoogle(isOwner: isOwner);
+      await context.read<AuthProvider>().signInWithGoogle();
       if (mounted && context.read<AuthProvider>().isAuthenticated) {
         CustomSnackBar.show(
           context: context,
           message: context.loc.googleLoginSuccess,
+          isError: false,
+        );
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const HomeScreen()),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        CustomSnackBar.show(
+          context: context,
+          message: ErrorHandler.getMessage(e),
+          isError: true,
+        );
+      }
+    }
+  }
+
+  Future<void> _signInWithApple() async {
+    try {
+      await context.read<AuthProvider>().signInWithApple();
+      if (mounted && context.read<AuthProvider>().isAuthenticated) {
+        CustomSnackBar.show(
+          context: context,
+          message: context.loc.appleLoginSuccess,
           isError: false,
         );
         Navigator.pushReplacement(
@@ -129,7 +145,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      resizeToAvoidBottomInset: false,
+      resizeToAvoidBottomInset: true,
       body: Stack(
         children: [
           // Background UI
@@ -141,105 +157,121 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
 
           SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Spacer(flex: 2),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  physics: const ClampingScrollPhysics(),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
+                    ),
+                    child: IntrinsicHeight(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: constraints.maxWidth > 600
+                              ? constraints.maxWidth * 0.2
+                              : 24.0,
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const Spacer(flex: 2),
 
-                  // Logo
-                  FadeInDown(
-                    delay: const Duration(milliseconds: 200),
-                    child: Center(
-                      child: Container(
-                        padding: const EdgeInsets.all(20),
-                        child: Image.asset(
-                          'assets/images/logo.png',
-                          height: 120,
+                            // Logo
+                            FadeInDown(
+                              delay: const Duration(milliseconds: 200),
+                              child: Center(
+                                child: Container(
+                                  padding: const EdgeInsets.all(20),
+                                  child: Image.asset(
+                                    'assets/images/logo.png',
+                                    height: (constraints.maxHeight * 0.15).clamp(80.0, 120.0),
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                            // Title
+                            FadeInDown(
+                              delay: const Duration(milliseconds: 300),
+                              child: ShaderMask(
+                                shaderCallback: (bounds) => const LinearGradient(
+                                  colors: [Color(0xFF39BB5E), Color(0xFF008695)],
+                                  begin: Alignment.centerRight,
+                                  end: Alignment.centerLeft,
+                                ).createShader(bounds),
+                                child: Text(
+                                  context.loc.welcomeBack,
+                                  textAlign: TextAlign.center,
+                                  style: GoogleFonts.cairo(
+                                    fontSize: constraints.maxWidth > 600 ? 40 : 32,
+                                    fontWeight: FontWeight.w900,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                            const SizedBox(height: 10),
+                            FadeInDown(
+                              delay: const Duration(milliseconds: 400),
+                              child: Text(
+                                context.loc.loginToContinue,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: constraints.maxWidth > 600 ? 16 : 14,
+                                  color: isDark ? Colors.grey[400] : Colors.grey[600],
+                                ),
+                              ),
+                            ),
+
+                            const Spacer(flex: 1),
+
+                            // Fields
+                            FadeInUp(
+                              delay: const Duration(milliseconds: 500),
+                              child: Form(
+                                key: _formKey,
+                                child: Column(
+                                  children: [
+                                    _buildEmailField(isDark),
+                                    const SizedBox(height: 20),
+                                    _buildPasswordField(isDark),
+                                  ],
+                                ),
+                              ),
+                            ),
+
+
+                            const SizedBox(height: 20),
+
+                            // Login Button
+                            _buildLoginButton(),
+
+                            const SizedBox(height: 30),
+
+                            // Apple & Google Buttons Row
+                            _buildSocialButtonsRow(isDark),
+
+                            const SizedBox(height: 15),
+
+                            // Guest Button
+                            _buildGuestButton(isDark),
+
+                            const Spacer(flex: 2),
+
+                            // Signup Link
+                            _buildSignupLink(isDark),
+
+                            const Spacer(flex: 1),
+                          ],
                         ),
                       ),
                     ),
                   ),
-
-                  // Title
-                  FadeInDown(
-                    delay: const Duration(milliseconds: 300),
-                    child: ShaderMask(
-                      shaderCallback: (bounds) => const LinearGradient(
-                        colors: [Color(0xFF39BB5E), Color(0xFF008695)],
-                        begin: Alignment.centerRight,
-                        end: Alignment.centerLeft,
-                      ).createShader(bounds),
-                      child: Text(
-                        context.loc.welcomeBack,
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.cairo(
-                          fontSize: 32,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 10),
-                  FadeInDown(
-                    delay: const Duration(milliseconds: 400),
-                    child: Text(
-                      context.loc.loginToContinue,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: isDark ? Colors.grey[400] : Colors.grey[600],
-                      ),
-                    ),
-                  ),
-
-                  const Spacer(flex: 1),
-
-                  // Fields
-                  FadeInUp(
-                    delay: const Duration(milliseconds: 500),
-                    child: Form(
-                      key: _formKey,
-                      child: Column(
-                        children: [
-                          _buildEmailField(isDark),
-                          const SizedBox(height: 20),
-                          _buildPasswordField(isDark),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 10),
-                  _buildForgotPasswordButton(),
-
-                  const SizedBox(height: 20),
-
-                  // Login Button
-                  _buildLoginButton(),
-
-                  const SizedBox(height: 30),
-
-                  // Google Button
-                  _buildGoogleButton(isDark),
-
-                  const SizedBox(height: 15),
-
-                  // Guest Button
-                  _buildGuestButton(isDark),
-
-                  const Spacer(flex: 2),
-
-                  // Signup Link
-                  _buildSignupLink(isDark),
-
-                  const Spacer(flex: 1),
-                ],
-              ),
+                );
+              },
             ),
           ),
         ],
@@ -370,24 +402,8 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildForgotPasswordButton() {
-    return FadeInUp(
-      delay: const Duration(milliseconds: 600),
-      child: Align(
-        alignment: Alignment.centerRight,
-        child: TextButton(
-          onPressed: () {},
-          child: Text(
-            context.loc.forgotPassword,
-            style: const TextStyle(
-              color: Colors.teal,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+
+
 
   Widget _buildLoginButton() {
     return FadeInUp(
@@ -441,50 +457,109 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildGoogleButton(bool isDark) {
+  Widget _buildSocialButtonsRow(bool isDark) {
     return FadeInUp(
       delay: const Duration(milliseconds: 800),
-      child: Container(
-        width: double.infinity,
-        height: 55,
-        decoration: BoxDecoration(
-          color: isDark ? Colors.white.withOpacity(0.05) : Colors.white,
-          borderRadius: BorderRadius.circular(15),
-          border: Border.all(
-            color: isDark
-                ? Colors.white.withOpacity(0.1)
-                : Colors.grey.shade200,
-          ),
-          boxShadow: isDark
-              ? []
-              : [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, 5),
-                  ),
-                ],
+      child: Row(
+        children: [
+          Expanded(child: _buildAppleButton(isDark)),
+          const SizedBox(width: 12),
+          Expanded(child: _buildGoogleButton(isDark)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAppleButton(bool isDark) {
+    return Container(
+      height: 55,
+      decoration: BoxDecoration(
+        color: isDark ? Colors.white.withOpacity(0.05) : Colors.white,
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withOpacity(0.1)
+              : Colors.grey.shade200,
         ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(15),
-            onTap: _signInWithGoogle,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Image.asset('assets/images/google.png', height: 40, width: 40),
-                const SizedBox(width: 15),
-                Text(
-                  context.loc.continueWithGoogle,
-                  style: GoogleFonts.cairo(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : Colors.black87,
-                  ),
+        boxShadow: isDark
+            ? []
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 5),
                 ),
               ],
-            ),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(15),
+          onTap: _signInWithApple,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.apple,
+                size: 28,
+                color: isDark ? Colors.white : Colors.black87,
+              ),
+              const SizedBox(width: 10),
+              Text(
+                'Apple',
+                style: GoogleFonts.cairo(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white : Colors.black87,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGoogleButton(bool isDark) {
+    return Container(
+      height: 55,
+      decoration: BoxDecoration(
+        color: isDark ? Colors.white.withOpacity(0.05) : Colors.white,
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withOpacity(0.1)
+              : Colors.grey.shade200,
+        ),
+        boxShadow: isDark
+            ? []
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(15),
+          onTap: _signInWithGoogle,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Image.asset('assets/images/google.png', height: 24, width: 24),
+              const SizedBox(width: 10),
+              Text(
+                'Google',
+                style: GoogleFonts.cairo(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white : Colors.black87,
+                ),
+              ),
+            ],
           ),
         ),
       ),

@@ -1,8 +1,13 @@
+import 'dart:convert';
+import 'dart:math';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -21,7 +26,7 @@ class AuthService {
   // ------------------------------------------------------------
   // Google Sign-In
   // ------------------------------------------------------------
-  Future<UserCredential?> signInWithGoogle({bool isOwner = false}) async {
+  Future<UserCredential?> signInWithGoogle() async {
     try {
       // ✅ v7 singleton initialization
       await _googleSignIn.initialize(serverClientId: _webClientId);
@@ -61,7 +66,7 @@ class AuthService {
             'name': user.displayName ?? 'Google User',
             'email': user.email,
             'photoUrl': user.photoURL,
-            'role': isOwner ? 'owner' : 'seeker',
+            'role': 'seeker',
             'provider': 'google',
             'createdAt': FieldValue.serverTimestamp(),
             'lastLoginAt': FieldValue.serverTimestamp(),
@@ -82,6 +87,184 @@ class AuthService {
       rethrow;
     } catch (e, s) {
       debugPrint("Google Sign-In Error: $e");
+      debugPrint("Stack: $s");
+      rethrow;
+    }
+  }
+
+  // ------------------------------------------------------------
+  // Apple Sign-In (using Firebase AppleAuthProvider)
+  // ------------------------------------------------------------
+  /// Generate a random nonce for Apple Sign-In security
+  String _generateNonce([int length = 32]) {
+    const charset = '0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._';
+    final random = Random.secure();
+    return List.generate(length, (_) => charset[random.nextInt(charset.length)]).join();
+  }
+
+  /// SHA256 hash of the nonce
+  String _sha256ofString(String input) {
+    final bytes = utf8.encode(input);
+    final digest = sha256.convert(bytes);
+    return digest.toString();
+  }
+
+  Future<UserCredential?> signInWithApple() async {
+    try {
+      // ✅ Generate nonce for security
+      final rawNonce = _generateNonce();
+      final nonce = _sha256ofString(rawNonce);
+
+      // ✅ Use sign_in_with_apple package to get Apple credential WITH name
+      final appleCredential = await SignInWithApple.getAppleIDCredential(
+        scopes: [
+          AppleIDAuthorizationScopes.email,
+          AppleIDAuthorizationScopes.fullName,
+        ],
+        nonce: nonce,
+      );
+
+      // ✅ Extract name DIRECTLY from Apple's response (only available on first sign-in)
+      final String? givenName = appleCredential.givenName;
+      final String? familyName = appleCredential.familyName;
+      final String appleName = [givenName, familyName]
+          .where((s) => s != null && s.isNotEmpty)
+          .join(' ');
+
+      debugPrint('Apple Sign-In: givenName=$givenName, familyName=$familyName, appleName="$appleName"');
+
+      // ✅ Create OAuthCredential for Firebase from Apple's response
+      if (appleCredential.identityToken == null) {
+        throw Exception('Apple Sign-In failed: identityToken is null');
+      }
+
+      final oauthCredential = OAuthProvider('apple.com').credential(
+        idToken: appleCredential.identityToken,
+        rawNonce: rawNonce,
+        accessToken: appleCredential.authorizationCode,
+      );
+
+      // ✅ Sign in to Firebase with the credential
+      final UserCredential userCredential =
+          await _auth.signInWithCredential(oauthCredential);
+
+      // ✅ Firestore create/update user
+      final user = userCredential.user;
+      if (user != null) {
+        final userDoc = _firestore.collection('users').doc(user.uid);
+        final doc = await userDoc.get();
+
+        if (!doc.exists) {
+          // === Build the best name possible ===
+          String name = appleName;
+
+          if (name.isEmpty) {
+            name = user.displayName ?? '';
+          }
+
+          if (name.isEmpty) {
+            name = 'Apple User';
+          }
+
+          // === Get email ===
+          String? email = appleCredential.email ?? user.email;
+
+          // ✅ Update Firebase Auth displayName so it persists
+          if (name != 'Apple User') {
+            await user.updateDisplayName(name);
+            await user.reload();
+            debugPrint('Apple Sign-In: Updated Firebase displayName to "$name"');
+          }
+
+          await userDoc.set({
+            'uid': user.uid,
+            'name': name,
+            'email': email,
+            'photoUrl': user.photoURL,
+            'role': 'seeker',
+            'provider': 'apple',
+            'createdAt': FieldValue.serverTimestamp(),
+            'lastLoginAt': FieldValue.serverTimestamp(),
+            'isBanned': false,
+          });
+
+          debugPrint('Apple Sign-In: New user created — name="$name", email="$email"');
+        } else {
+          // === Existing user — update lastLogin ===
+          final existingData = doc.data();
+          final Map<String, dynamic> updateData = {
+            'lastLoginAt': FieldValue.serverTimestamp(),
+          };
+
+          // If stored name is 'Apple User' and we now got the real name, fix it
+          if (existingData != null &&
+              (existingData['name'] == 'Apple User' ||
+                  existingData['name'] == null ||
+                  (existingData['name'] as String).isEmpty) &&
+              appleName.isNotEmpty) {
+            updateData['name'] = appleName;
+            await user.updateDisplayName(appleName);
+            await user.reload();
+            debugPrint('Apple Sign-In: Fixed existing user name to "$appleName"');
+          }
+
+          await userDoc.update(updateData);
+        }
+      }
+
+      return userCredential;
+    } on FirebaseAuthException catch (e, s) {
+      // ✅ Account Linking: same email exists with different provider (e.g., Google)
+      if (e.code == 'account-exists-with-different-credential' &&
+          e.credential != null) {
+        debugPrint("Apple Sign-In: Account exists with different credential. Attempting link...");
+
+        try {
+          // Try to sign in with Google to link the Apple credential
+          await _googleSignIn.initialize(serverClientId: _webClientId);
+          await _googleSignIn.signOut();
+          final GoogleSignInAccount googleUser =
+              await _googleSignIn.authenticate();
+          final GoogleSignInAuthentication googleAuth =
+              googleUser.authentication;
+
+          if (googleAuth.idToken == null) {
+            throw Exception("Google re-auth failed during account linking");
+          }
+
+          final googleCredential = GoogleAuthProvider.credential(
+            idToken: googleAuth.idToken,
+          );
+
+          // Sign in with Google
+          final UserCredential googleUserCred =
+              await _auth.signInWithCredential(googleCredential);
+
+          // Link Apple credential to the existing Google account
+          final UserCredential linkedCred =
+              await googleUserCred.user!.linkWithCredential(e.credential!);
+
+          // Update Firestore
+          final user = linkedCred.user;
+          if (user != null) {
+            await _firestore.collection('users').doc(user.uid).update({
+              'lastLoginAt': FieldValue.serverTimestamp(),
+            });
+          }
+
+          return linkedCred;
+        } catch (linkError) {
+          debugPrint("Account linking failed: $linkError");
+          // If linking fails, rethrow original Apple error
+          rethrow;
+        }
+      }
+
+      debugPrint("Firebase Auth (Apple) Error: [${e.code}] ${e.message}");
+      debugPrint("Stack: $s");
+      rethrow;
+    } catch (e, s) {
+      debugPrint("Apple Sign-In Error: $e");
       debugPrint("Stack: $s");
       rethrow;
     }
@@ -144,24 +327,6 @@ class AuthService {
     }
   }
 
-  // ------------------------------------------------------------
-  // Check if user is Owner (Firestore role)
-  // ------------------------------------------------------------
-  Future<bool> isOwner() async {
-    final user = _auth.currentUser;
-    if (user == null) return false;
-
-    try {
-      final doc = await _firestore.collection('users').doc(user.uid).get();
-      if (doc.exists && doc.data() != null) {
-        return doc.data()!['role'] == 'owner';
-      }
-      return false;
-    } catch (e) {
-      debugPrint("isOwner error: $e");
-      return false;
-    }
-  }
 
   // ------------------------------------------------------------
   // Sign Up with Email/Password
@@ -170,7 +335,6 @@ class AuthService {
     required String email,
     required String password,
     required String name,
-    required bool isOwner,
   }) async {
     try {
       final UserCredential userCredential = await _auth
@@ -181,7 +345,7 @@ class AuthService {
           'uid': userCredential.user!.uid,
           'name': name,
           'email': email,
-          'role': isOwner ? 'owner' : 'seeker',
+          'role': 'seeker',
           'provider': 'email',
           'createdAt': FieldValue.serverTimestamp(),
           'lastLoginAt': FieldValue.serverTimestamp(),
@@ -226,6 +390,27 @@ class AuthService {
       rethrow;
     } catch (e, s) {
       debugPrint("SignIn Error: $e");
+      debugPrint("Stack: $s");
+      rethrow;
+    }
+  }
+
+  // ------------------------------------------------------------
+  // Delete Account
+  // ------------------------------------------------------------
+  Future<void> deleteAccount() async {
+    try {
+      final user = _auth.currentUser;
+      if (user != null) {
+        await user.delete();
+        await _googleSignIn.signOut();
+      }
+    } on FirebaseAuthException catch (e, s) {
+      debugPrint("Firebase Delete Account Error: [${e.code}] ${e.message}");
+      debugPrint("Stack: $s");
+      rethrow;
+    } catch (e, s) {
+      debugPrint("Delete Account Error: $e");
       debugPrint("Stack: $s");
       rethrow;
     }

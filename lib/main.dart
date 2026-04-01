@@ -3,6 +3,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:provider/provider.dart';
 import 'package:motareb/core/services/ads_controller.dart';
 import 'package:motareb/core/services/ad_service.dart';
+import 'package:motareb/core/services/remote_config_service.dart';
 import 'package:motareb/l10n/app_localizations.dart';
 
 // Providers
@@ -30,6 +31,7 @@ Future<void> main() async {
   // 2. Initialize Ads & Remote Config
   // This will initialize AdMob, setup Remote Config defaults, and fetch values.
   await AdsController().initialize();
+  await RemoteConfigService().initialize();
 
   // Initialize former AdService if still needed (for Native Ads Pools)
   AdService().init();

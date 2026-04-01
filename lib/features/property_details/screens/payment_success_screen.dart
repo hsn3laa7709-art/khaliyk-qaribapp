@@ -130,7 +130,7 @@ class _BookingTicket extends StatelessWidget {
               '---')
         : (bookingData?['remainingAmount'] ?? '---');
     final desc = isDeposit
-        ? "هذا المبلغ كعربون لضمان الحجز لمدة 7 أيام"
+        ? "هذا المبلغ هو Non-refundable service fee"
         : "تم سداد كامل المبلغ. العقار أصبح ملكك الآن!";
 
     return Container(
@@ -175,7 +175,7 @@ class _BookingTicket extends StatelessWidget {
                 _buildInfoRow(
                   context,
                   "نوع العملية",
-                  isDeposit ? "دفع العربون" : "سداد المتبقي",
+                  isDeposit ? "دفع Reservation Fee" : "سداد المتبقي",
                   isBold: true,
                   valueColor: const Color(0xFF008695),
                 ),

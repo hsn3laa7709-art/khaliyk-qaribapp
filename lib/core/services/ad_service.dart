@@ -27,17 +27,13 @@ class AdService {
 
   void init() {
     final isAdsEnabled = _adsController.adsEnabled;
-    debugPrint('📢 AdService Init: ads_enabled is $isAdsEnabled');
 
     // Only proceed if ads are enabled via Remote Config
     if (!isAdsEnabled) {
-      debugPrint(
-        '🚫 Ads are disabled via Remote Config. Stopping AdService flows.',
-      );
+      
       return;
     }
 
-    debugPrint('✅ Ads are enabled. Starting AdService flows...');
     _loadInterstitial();
     _startTimer();
     _fillSmallPool();
@@ -72,7 +68,7 @@ class AdService {
   // --- Interstitial Ads ---
   void _startTimer() {
     _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1000), (timer) {
+    _timer = Timer.periodic(const Duration(seconds: 250), (timer) {
       showInterstitialAd();
     });
   }
@@ -134,15 +130,12 @@ class AdService {
       request: const AdRequest(),
       listener: NativeAdListener(
         onAdLoaded: (ad) {
-          debugPrint('✅ Pre-loaded Native Ad (Small) added to pool');
           _smallAdsPool.add(ad as NativeAd);
           _isSmallLoading = false;
           _fillSmallPool();
         },
         onAdFailedToLoad: (ad, error) {
-          debugPrint(
-            '❌ Pre-loading Native Ad (Small) failed: ${error.message}',
-          );
+          
           ad.dispose();
           _isSmallLoading = false;
           Future.delayed(const Duration(seconds: 10), () => _fillSmallPool());
@@ -163,15 +156,12 @@ class AdService {
       request: const AdRequest(),
       listener: NativeAdListener(
         onAdLoaded: (ad) {
-          debugPrint('✅ Pre-loaded Native Ad (Medium) added to pool');
           _mediumAdsPool.add(ad as NativeAd);
           _isMediumLoading = false;
           _fillMediumPool();
         },
         onAdFailedToLoad: (ad, error) {
-          debugPrint(
-            '❌ Pre-loading Native Ad (Medium) failed: ${error.message}',
-          );
+          
           ad.dispose();
           _isMediumLoading = false;
           Future.delayed(const Duration(seconds: 10), () => _fillMediumPool());

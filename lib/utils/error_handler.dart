@@ -24,6 +24,12 @@ class ErrorHandler {
           return 'لا يوجد اتصال بالإنترنت. تحقق من اتصالك.';
         case 'credential-already-in-use':
           return 'بيانات الاعتماد هذه مرتبطة بحساب آخر.';
+        case 'account-exists-with-different-credential':
+          return 'هذا البريد مسجل بحساب آخر. تم محاولة ربط الحسابات.';
+        case 'invalid-credential':
+          return 'بيانات الاعتماد غير صالحة. حاول مرة أخرى.';
+        case 'canceled':
+          return 'تم إلغاء عملية تسجيل الدخول.';
         default:
           return 'حدث خطأ في المصادقة: ${error.message}';
       }

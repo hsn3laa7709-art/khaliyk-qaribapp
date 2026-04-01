@@ -8,8 +8,7 @@ import 'package:motareb/features/home/screens/filter_screen.dart';
 import 'package:provider/provider.dart';
 import '../providers/home_provider.dart';
 import 'large_property_card.dart';
-import 'add_property_card.dart';
-import '../../auth/providers/auth_provider.dart';
+
 
 import 'package:motareb/core/extensions/loc_extension.dart';
 
@@ -181,26 +180,15 @@ class SearchContent extends StatelessWidget {
                 );
               }
 
-              final bool isOwner = context.watch<AuthProvider>().isOwner;
-              final int extraItemsCount = isOwner ? 1 : 0;
-              final int baseCount = properties.length + extraItemsCount;
+              final int baseCount = properties.length;
               final totalItems = baseCount + (baseCount ~/ 3);
 
               return ListView.builder(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 itemCount: totalItems,
                 itemBuilder: (context, index) {
-                  if (isOwner && index == 0) {
-                    return const AddPropertyCard(
-                      height: 250,
-                      isHorizontal: false,
-                    );
-                  }
-
-                  final int adjustedIndex = isOwner ? index - 1 : index;
-
                   // Ad position: Every 4th item
-                  if ((adjustedIndex + 1) % 4 == 0) {
+                  if ((index + 1) % 4 == 0) {
                     return AdService().getAdWidget(
                       factoryId: 'listTileLarge',
                       height: 300,
@@ -208,7 +196,7 @@ class SearchContent extends StatelessWidget {
                   }
 
                   // Calculate actual property index
-                  final propertyIndex = adjustedIndex - (adjustedIndex ~/ 4);
+                  final propertyIndex = index - (index ~/ 4);
 
                   if (propertyIndex < 0 || propertyIndex >= properties.length) {
                     return const SizedBox.shrink();

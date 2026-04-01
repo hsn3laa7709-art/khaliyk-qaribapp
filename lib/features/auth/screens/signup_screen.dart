@@ -10,7 +10,7 @@ import '../../../utils/error_handler.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../../home/screens/home_screen.dart';
-import '../widgets/user_type_dialog.dart';
+
 import 'package:flutter/gestures.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -23,7 +23,7 @@ class SignupScreen extends StatefulWidget {
 
 class _SignupScreenState extends State<SignupScreen> {
   bool _isPasswordVisible = false;
-  bool _isOwner = false; // false = Seeker (Default), true = Owner
+
   bool _isConfirmPasswordVisible = false;
   bool _acceptedTerms = false;
 
@@ -66,7 +66,6 @@ class _SignupScreenState extends State<SignupScreen> {
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
         name: _nameController.text.trim(),
-        isOwner: _isOwner,
       );
 
       if (mounted) {
@@ -104,21 +103,37 @@ class _SignupScreenState extends State<SignupScreen> {
   }
 
   Future<void> _signInWithGoogle() async {
-    // Show Selection Dialog first
-    final bool? isOwner = await showDialog<bool>(
-      context: context,
-      barrierDismissible: true,
-      builder: (context) => const UserTypeDialog(),
-    );
-
-    if (isOwner == null) return; // User cancelled
-
     try {
-      await context.read<AuthProvider>().signInWithGoogle(isOwner: isOwner);
+      await context.read<AuthProvider>().signInWithGoogle();
       if (mounted && context.read<AuthProvider>().isAuthenticated) {
         CustomSnackBar.show(
           context: context,
           message: context.loc.googleLoginSuccess,
+          isError: false,
+        );
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const HomeScreen()),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        CustomSnackBar.show(
+          context: context,
+          message: ErrorHandler.getMessage(e),
+          isError: true,
+        );
+      }
+    }
+  }
+
+  Future<void> _signInWithApple() async {
+    try {
+      await context.read<AuthProvider>().signInWithApple();
+      if (mounted && context.read<AuthProvider>().isAuthenticated) {
+        CustomSnackBar.show(
+          context: context,
+          message: context.loc.appleLoginSuccess,
           isError: false,
         );
         Navigator.pushReplacement(
@@ -259,229 +274,6 @@ class _SignupScreenState extends State<SignupScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // User Type Toggle (Sliding Animation)
-                        Container(
-                          height: 55,
-                          padding: const EdgeInsets.all(4),
-                          margin: const EdgeInsets.only(bottom: 20),
-                          decoration: BoxDecoration(
-                            color: isDark
-                                ? Colors.white.withOpacity(0.05)
-                                : Colors.grey[100],
-                            borderRadius: BorderRadius.circular(15),
-                            border: Border.all(
-                              color: isDark
-                                  ? Colors.white.withOpacity(0.1)
-                                  : Colors.grey.shade300,
-                            ),
-                          ),
-                          child: Stack(
-                            children: [
-                              // 1. Sliding Background
-                              AnimatedAlign(
-                                duration: const Duration(milliseconds: 250),
-                                curve: Curves.easeInOut,
-                                alignment: _isOwner
-                                    ? AlignmentDirectional.centerEnd
-                                    : AlignmentDirectional.centerStart,
-                                child: Container(
-                                  width:
-                                      (MediaQuery.of(context).size.width - 56) /
-                                      2,
-                                  decoration: BoxDecoration(
-                                    color: isDark
-                                        ? Colors.white.withOpacity(0.1)
-                                        : Colors.white,
-                                    borderRadius: BorderRadius.circular(12),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.15),
-                                        blurRadius: 8,
-                                        offset: const Offset(0, 3),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              // 2. Buttons Row
-                              Row(
-                                children: [
-                                  // Seeker Option
-                                  Expanded(
-                                    child: GestureDetector(
-                                      onTap: () =>
-                                          setState(() => _isOwner = false),
-                                      behavior: HitTestBehavior.opaque,
-                                      child: Center(
-                                        child: AnimatedDefaultTextStyle(
-                                          duration: const Duration(
-                                            milliseconds: 200,
-                                          ),
-                                          style: GoogleFonts.cairo(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: !_isOwner ? 16 : 14,
-                                            color: !_isOwner
-                                                ? const Color(0xFF008695)
-                                                : (isDark
-                                                      ? Colors.grey[600]
-                                                      : Colors.grey),
-                                          ),
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              Icon(
-                                                Icons.person_search_outlined,
-                                                size: !_isOwner ? 22 : 18,
-                                                color: !_isOwner
-                                                    ? const Color(0xFF008695)
-                                                    : (isDark
-                                                          ? Colors.grey[600]
-                                                          : Colors.grey),
-                                              ),
-                                              const SizedBox(width: 8),
-                                              Flexible(
-                                                child: !_isOwner
-                                                    ? ShaderMask(
-                                                        shaderCallback: (bounds) =>
-                                                            const LinearGradient(
-                                                              colors: [
-                                                                Color(
-                                                                  0xFF39BB5E,
-                                                                ),
-                                                                Color(
-                                                                  0xFF008695,
-                                                                ),
-                                                              ],
-                                                              begin: Alignment
-                                                                  .centerRight,
-                                                              end: Alignment
-                                                                  .centerLeft,
-                                                            ).createShader(
-                                                              bounds,
-                                                            ),
-                                                        child: Text(
-                                                          context
-                                                              .loc
-                                                              .seekerRole,
-                                                          maxLines: 1,
-                                                          overflow: TextOverflow
-                                                              .ellipsis,
-                                                          style:
-                                                              const TextStyle(
-                                                                color: Colors
-                                                                    .white,
-                                                              ),
-                                                        ),
-                                                      )
-                                                    : Text(
-                                                        context.loc.seekerRole,
-                                                        maxLines: 1,
-                                                        overflow: TextOverflow
-                                                            .ellipsis,
-                                                        style: TextStyle(
-                                                          color: isDark
-                                                              ? Colors.grey[600]
-                                                              : Colors.grey,
-                                                        ),
-                                                      ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  // Owner Option
-                                  Expanded(
-                                    child: GestureDetector(
-                                      onTap: () =>
-                                          setState(() => _isOwner = true),
-                                      behavior: HitTestBehavior.opaque,
-                                      child: Center(
-                                        child: AnimatedDefaultTextStyle(
-                                          duration: const Duration(
-                                            milliseconds: 200,
-                                          ),
-                                          style: GoogleFonts.cairo(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: _isOwner ? 16 : 14,
-                                            color: _isOwner
-                                                ? const Color(0xFF39BB5E)
-                                                : (isDark
-                                                      ? Colors.grey[600]
-                                                      : Colors.grey),
-                                          ),
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              Icon(
-                                                Icons.apartment_rounded,
-                                                size: _isOwner ? 22 : 18,
-                                                color: _isOwner
-                                                    ? const Color(0xFF39BB5E)
-                                                    : (isDark
-                                                          ? Colors.grey[600]
-                                                          : Colors.grey),
-                                              ),
-                                              const SizedBox(width: 8),
-                                              Flexible(
-                                                child: _isOwner
-                                                    ? ShaderMask(
-                                                        shaderCallback: (bounds) =>
-                                                            const LinearGradient(
-                                                              colors: [
-                                                                Color(
-                                                                  0xFF39BB5E,
-                                                                ),
-                                                                Color(
-                                                                  0xFF008695,
-                                                                ),
-                                                              ],
-                                                              begin: Alignment
-                                                                  .centerRight,
-                                                              end: Alignment
-                                                                  .centerLeft,
-                                                            ).createShader(
-                                                              bounds,
-                                                            ),
-                                                        child: Text(
-                                                          context.loc.ownerRole,
-                                                          maxLines: 1,
-                                                          overflow: TextOverflow
-                                                              .ellipsis,
-                                                          style:
-                                                              const TextStyle(
-                                                                color: Colors
-                                                                    .white,
-                                                              ),
-                                                        ),
-                                                      )
-                                                    : Text(
-                                                        context.loc.ownerRole,
-                                                        maxLines: 1,
-                                                        overflow: TextOverflow
-                                                            .ellipsis,
-                                                        style: TextStyle(
-                                                          color: isDark
-                                                              ? Colors.grey[600]
-                                                              : Colors.grey,
-                                                        ),
-                                                      ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-
                         _buildLabel(context.loc.fullName, isDark),
                         TextField(
                           controller: _nameController,
@@ -676,8 +468,8 @@ class _SignupScreenState extends State<SignupScreen> {
 
                   const SizedBox(height: 30),
 
-                  // Google Sign In Button
-                  _buildGoogleButton(isDark),
+                  // Social Sign In Buttons (Apple + Google)
+                  _buildSocialButtonsRow(isDark),
 
                   const SizedBox(height: 20),
 
@@ -718,50 +510,109 @@ class _SignupScreenState extends State<SignupScreen> {
     );
   }
 
-  Widget _buildGoogleButton(bool isDark) {
+  Widget _buildSocialButtonsRow(bool isDark) {
     return FadeInUp(
       delay: const Duration(milliseconds: 700),
-      child: Container(
-        width: double.infinity,
-        height: 55,
-        decoration: BoxDecoration(
-          color: isDark ? Colors.white.withOpacity(0.05) : Colors.white,
-          borderRadius: BorderRadius.circular(15),
-          border: Border.all(
-            color: isDark
-                ? Colors.white.withOpacity(0.1)
-                : Colors.grey.shade200,
-          ),
-          boxShadow: isDark
-              ? []
-              : [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, 5),
-                  ),
-                ],
+      child: Row(
+        children: [
+          Expanded(child: _buildAppleButton(isDark)),
+          const SizedBox(width: 12),
+          Expanded(child: _buildGoogleButton(isDark)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAppleButton(bool isDark) {
+    return Container(
+      height: 55,
+      decoration: BoxDecoration(
+        color: isDark ? Colors.white.withOpacity(0.05) : Colors.white,
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withOpacity(0.1)
+              : Colors.grey.shade200,
         ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(15),
-            onTap: _signInWithGoogle,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Image.asset('assets/images/google.png', height: 40, width: 40),
-                const SizedBox(width: 15),
-                Text(
-                  context.loc.continueWithGoogle,
-                  style: GoogleFonts.cairo(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : Colors.black87,
-                  ),
+        boxShadow: isDark
+            ? []
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 5),
                 ),
               ],
-            ),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(15),
+          onTap: _signInWithApple,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.apple,
+                size: 28,
+                color: isDark ? Colors.white : Colors.black87,
+              ),
+              const SizedBox(width: 10),
+              Text(
+                'Apple',
+                style: GoogleFonts.cairo(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white : Colors.black87,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGoogleButton(bool isDark) {
+    return Container(
+      height: 55,
+      decoration: BoxDecoration(
+        color: isDark ? Colors.white.withOpacity(0.05) : Colors.white,
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withOpacity(0.1)
+              : Colors.grey.shade200,
+        ),
+        boxShadow: isDark
+            ? []
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(15),
+          onTap: _signInWithGoogle,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Image.asset('assets/images/google.png', height: 24, width: 24),
+              const SizedBox(width: 10),
+              Text(
+                'Google',
+                style: GoogleFonts.cairo(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white : Colors.black87,
+                ),
+              ),
+            ],
           ),
         ),
       ),

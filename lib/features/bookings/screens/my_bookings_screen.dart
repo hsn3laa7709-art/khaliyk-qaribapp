@@ -197,14 +197,14 @@ class _BookingTimelineCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Left Side (Deposit)
+                // Left Side (Reservation Fee)
                 Expanded(
                   child: Column(
                     children: [
                       _buildVerticalDashedLine(),
                       _buildDetailCard(
                         context,
-                        "Deposit",
+                        "Reservation Fee",
                         "${data['depositPaid'] ?? data['amount'] ?? 0} EGP", // Make sure to use correct field
                         isDepositPaid ? Colors.green : Colors.orange,
                         isDepositPaid ? "Paid" : "Pending",

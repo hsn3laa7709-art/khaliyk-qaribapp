@@ -306,13 +306,29 @@ class _ProfileContentState extends State<ProfileContent> {
                         },
                       ),
 
+                      // Contact Us
+                      _buildProfileMenuItem(
+                        context.loc.contactUs,
+                        Icons.headset_mic_outlined,
+                        delay: 500,
+                        onTap: () async {
+                          const url = 'https://khaleek-qoraeb.vercel.app/';
+                          if (await canLaunchUrl(Uri.parse(url))) {
+                            await launchUrl(
+                              Uri.parse(url),
+                              mode: LaunchMode.externalApplication,
+                            );
+                          }
+                        },
+                      ),
+
                       // Theme Toggle Tile
                       _buildThemeToggle(context, themeProvider),
 
                       // Language Toggle Tile (Expansion Style)
                       _buildLanguageToggle(context, localeProvider),
 
-                      if (authProvider.isAuthenticated && !authProvider.isGuest)
+                      if (authProvider.isAuthenticated && !authProvider.isGuest) ...[
                         _buildProfileMenuItem(
                           context.loc.logout,
                           Icons.logout,
@@ -321,6 +337,14 @@ class _ProfileContentState extends State<ProfileContent> {
                           onTap: () =>
                               _showLogoutConfirmation(context, authProvider),
                         ),
+                        _buildProfileMenuItem(
+                          context.loc.deleteAccount,
+                          Icons.person_remove,
+                          isDestructive: true,
+                          delay: 150,
+                          onTap: () => _showDeleteAccountConfirmation(context, authProvider),
+                        ),
+                      ],
 
                       const SizedBox(height: 40),
 
@@ -788,4 +812,147 @@ class _ProfileContentState extends State<ProfileContent> {
       ),
     );
   }
+
+  Future<void> _showDeleteAccountConfirmation(
+    BuildContext context,
+    AuthProvider authProvider,
+  ) async {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: Theme.of(dialogContext).scaffoldBackgroundColor,
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(15),
+                decoration: BoxDecoration(
+                  color: Colors.red.withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.warning, size: 40, color: Colors.red),
+              ),
+              const SizedBox(height: 15),
+              Text(
+                context.loc.deleteAccount,
+                style: GoogleFonts.cairo(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(dialogContext).textTheme.bodyLarge?.color,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                context.loc.deleteAccountWarning,
+                textAlign: TextAlign.center,
+                style: GoogleFonts.cairo(
+                  fontSize: 14,
+                  color: Theme.of(dialogContext).textTheme.bodyMedium?.color,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                context.loc.deleteAccountConfirmation,
+                textAlign: TextAlign.center,
+                style: GoogleFonts.cairo(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.redAccent,
+                ),
+              ),
+              const SizedBox(height: 25),
+              Row(
+                children: [
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () async {
+                        // Close confirmation dialog
+                        Navigator.pop(dialogContext);
+
+                        // Show loading dialog using parent context
+                        if (context.mounted) {
+                          showDialog(
+                            context: context,
+                            barrierDismissible: false,
+                            builder: (_) => const Center(
+                              child: CircularProgressIndicator(
+                                color: Color(0xFF39BB5E),
+                              ),
+                            ),
+                          );
+                        }
+
+                        // Perform account deletion
+                        try {
+                          await authProvider.deleteAccount();
+
+                          if (context.mounted) {
+                            // removing loading dialog
+                            Navigator.of(context).pop();
+
+                            // Navigate to LoginScreen
+                            Navigator.of(context).pushAndRemoveUntil(
+                              MaterialPageRoute(
+                                builder: (_) => const LoginScreen(),
+                              ),
+                              (route) => false,
+                            );
+
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(context.loc.deleteAccountSuccess),
+                                backgroundColor: Colors.green,
+                              ),
+                            );
+                          }
+                        } catch (e) {
+                          if (context.mounted) {
+                            Navigator.of(context).pop(); // removing loading dialog
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(context.loc.deleteAccountError),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                          }
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.red,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                      child: Text(
+                        context.loc.delete,
+                        style: GoogleFonts.cairo(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TextButton(
+                      onPressed: () => Navigator.pop(dialogContext),
+                      child: Text(
+                        context.loc.cancel,
+                        style: GoogleFonts.cairo(color: Colors.grey),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
+

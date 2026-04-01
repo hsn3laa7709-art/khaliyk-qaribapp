@@ -206,16 +206,16 @@ exports.createDepositBooking = onCall(
         requireAuth(request);
 
         // ✅ DEBUG LOGS FOR DYNAMIC SELECTIONS
-        console.log("DEBUG: createDepositBooking called");
-        console.log("DEBUG: propertyId:", request.data.propertyId);
-        console.log("DEBUG: selections:", request.data.selections);
-        console.log("DEBUG: isWhole:", request.data.isWhole);
+        // console.log("DEBUG: createDepositBooking called");
+        // console.log("DEBUG: propertyId:", request.data.propertyId);
+        // console.log("DEBUG: selections:", request.data.selections);
+        // console.log("DEBUG: isWhole:", request.data.isWhole);
 
         const { propertyId, userInfo, paymentMethod, walletNumber } = request.data;
         if (!userInfo || !userInfo.email) {
             throw new HttpsError("invalid-argument", "Invalid user info");
         }
-        console.log("Billing name:", userInfo.name);
+        // console.log("Billing name:", userInfo.name);
 
         const db = admin.firestore();
         const propSnap = await db.collection("properties").doc(propertyId).get();
@@ -409,7 +409,7 @@ exports.createDepositBooking = onCall(
                     payment_token: paymentToken
                 });
 
-                console.log("Paymob Wallet Response:", JSON.stringify(payResponse.data));
+                // console.log("Paymob Wallet Response:", JSON.stringify(payResponse.data));
 
                 return {
                     bookingId: bookingRef.id,
@@ -440,7 +440,7 @@ exports.paymobWebhook = onRequest(
         try {
             const data = req.body.obj || req.body;
 
-            console.log("WEBHOOK HIT");
+            // console.log("WEBHOOK HIT");
 
             const paymentId =
                 data.order?.merchant_order_id || data.merchant_order_id;
@@ -631,7 +631,7 @@ exports.createRemainingPayment = onCall(
         if (!bookingSnap.exists) throw new HttpsError("not-found", "Booking not found.");
 
         const booking = bookingSnap.data();
-        console.log("Billing name:", booking?.userInfo?.name);
+        // console.log("Billing name:", booking?.userInfo?.name);
 
         // 1. Validation
         if (booking.userId !== request.auth.uid) {

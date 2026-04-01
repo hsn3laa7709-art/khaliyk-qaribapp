@@ -321,6 +321,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get delete => 'Delete';
 
   @override
+  String get deleteAccount => 'Delete Account';
+
+  @override
+  String get deleteAccountConfirmation =>
+      'Are you sure you want to delete your account?';
+
+  @override
+  String get deleteAccountWarning =>
+      'All your data and bookings will be permanently deleted and this action cannot be undone.';
+
+  @override
+  String get deleteAccountSuccess => 'Account deleted successfully';
+
+  @override
+  String get deleteAccountError => 'Error deleting account. Please try again.';
+
+  @override
   String get edit => 'Edit';
 
   @override
@@ -690,13 +707,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectDatesError => 'Please select dates';
 
   @override
-  String get bookingRequest => 'Booking Request';
+  String get bookingRequest => 'Confirmation Page';
 
   @override
-  String get underReview => 'Under Review';
+  String get underReview => 'Non-refundable viewing reservation fee';
 
   @override
-  String get reviewNotice => 'Your request is under review';
+  String get reviewNotice => 'Paid directly to property owner';
 
   @override
   String get monthlyPriceLabel => 'Monthly Price';
@@ -773,7 +790,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notesHint => 'Enter notes';
 
   @override
-  String get submitRequest => 'Pay Deposit';
+  String get submitRequest => 'Book an appointment';
 
   @override
   String get pickPhotoHint => 'Tap to pick photo';
@@ -843,6 +860,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueWithGoogle => 'Continue with Google';
 
   @override
+  String get continueWithApple => 'Continue with Apple';
+
+  @override
+  String get appleLoginSuccess => 'Apple Login Successful';
+
+  @override
   String get continueAsGuest => 'Continue as Guest';
 
   @override
@@ -876,7 +899,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get techSupport => 'Tech Support';
 
   @override
-  String get requiredDeposit => 'Required Deposit';
+  String get requiredDeposit => 'Required Reservation Fee';
 
   @override
   String get noBookings => 'No bookings found';
@@ -885,17 +908,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get booked => 'Booked';
 
   @override
-  String get idVerificationTitle => 'Identity Confirmation (Required)';
+  String get idVerificationTitle => 'Required for Confirmation';
 
   @override
-  String get idVerificationDesc =>
-      'Please upload a clear photo of the front and back of your National ID to proceed.';
+  String get idVerificationDesc => '';
 
   @override
-  String get idFront => 'Front Side';
+  String get idFront => 'Front';
 
   @override
-  String get idBack => 'Back Side';
+  String get idBack => 'Back';
 
   @override
   String get tapToUpload => 'Tap to Upload';
@@ -922,7 +944,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get propertyLabel => 'Property';
 
   @override
-  String get depositAmount => 'Required Amount Now (Deposit)';
+  String get depositAmount => 'Required Amount Now (Reservation Fee)';
 
   @override
   String get remainingAmount => 'Remaining Amount for Later';
