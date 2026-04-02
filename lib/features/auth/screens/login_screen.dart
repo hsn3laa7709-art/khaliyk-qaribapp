@@ -9,6 +9,7 @@ import 'signup_screen.dart';
 import '../../home/screens/home_screen.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
+import '../widgets/user_type_dialog.dart';
 import '../../../utils/custom_snackbar.dart';
 import '../../../utils/error_handler.dart';
 
@@ -71,17 +72,31 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _signInWithGoogle() async {
     try {
-      await context.read<AuthProvider>().signInWithGoogle();
+      final isNewUser = await context.read<AuthProvider>().signInWithGoogle();
       if (mounted && context.read<AuthProvider>().isAuthenticated) {
-        CustomSnackBar.show(
-          context: context,
-          message: context.loc.googleLoginSuccess,
-          isError: false,
-        );
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const HomeScreen()),
-        );
+        // Show UserTypeDialog for new users
+        if (isNewUser) {
+          final bool? isOwner = await showDialog<bool>(
+            context: context,
+            barrierDismissible: false,
+            builder: (_) => const UserTypeDialog(),
+          );
+          if (isOwner != null && mounted) {
+            await context.read<AuthProvider>().updateUserRole(isOwner);
+          }
+        }
+
+        if (mounted) {
+          CustomSnackBar.show(
+            context: context,
+            message: context.loc.googleLoginSuccess,
+            isError: false,
+          );
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => const HomeScreen()),
+          );
+        }
       }
     } catch (e) {
       if (mounted) {
@@ -96,17 +111,31 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _signInWithApple() async {
     try {
-      await context.read<AuthProvider>().signInWithApple();
+      final isNewUser = await context.read<AuthProvider>().signInWithApple();
       if (mounted && context.read<AuthProvider>().isAuthenticated) {
-        CustomSnackBar.show(
-          context: context,
-          message: context.loc.appleLoginSuccess,
-          isError: false,
-        );
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const HomeScreen()),
-        );
+        // Show UserTypeDialog for new users
+        if (isNewUser) {
+          final bool? isOwner = await showDialog<bool>(
+            context: context,
+            barrierDismissible: false,
+            builder: (_) => const UserTypeDialog(),
+          );
+          if (isOwner != null && mounted) {
+            await context.read<AuthProvider>().updateUserRole(isOwner);
+          }
+        }
+
+        if (mounted) {
+          CustomSnackBar.show(
+            context: context,
+            message: context.loc.appleLoginSuccess,
+            isError: false,
+          );
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => const HomeScreen()),
+          );
+        }
       }
     } catch (e) {
       if (mounted) {

@@ -30,6 +30,7 @@ class AuthProvider extends ChangeNotifier {
   User? get user => _user;
   Map<String, dynamic>? get userData => _userData;
   bool get isAdmin => _isAdmin;
+  bool get isOwner => _userData?['role'] == 'owner';
 
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
@@ -90,17 +91,19 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> signInWithGoogle() async {
+  /// Returns true if the user is signing in for the first time (new user).
+  Future<bool> signInWithGoogle() async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      final userCredential = await _authService.signInWithGoogle();
-      if (userCredential != null) {
+      final result = await _authService.signInWithGoogle();
+      if (result.credential != null) {
         _user = _authService.getCurrentUser();
         await _fetchUserRolesAndData();
       }
+      return result.isNewUser;
     } catch (e) {
       if (e is FirebaseAuthException) {
         _errorMessage = e.message;
@@ -114,17 +117,19 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> signInWithApple() async {
+  /// Returns true if the user is signing in for the first time (new user).
+  Future<bool> signInWithApple() async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      final userCredential = await _authService.signInWithApple();
-      if (userCredential != null) {
+      final result = await _authService.signInWithApple();
+      if (result.credential != null) {
         _user = _authService.getCurrentUser();
         await _fetchUserRolesAndData();
       }
+      return result.isNewUser;
     } catch (e) {
       if (e is FirebaseAuthException) {
         _errorMessage = e.message;
@@ -166,6 +171,7 @@ class AuthProvider extends ChangeNotifier {
     required String email,
     required String password,
     required String name,
+    bool isOwner = false,
   }) async {
     _isLoading = true;
     _errorMessage = null;
@@ -176,6 +182,7 @@ class AuthProvider extends ChangeNotifier {
         email: email,
         password: password,
         name: name,
+        isOwner: isOwner,
       );
       _user = _authService.getCurrentUser();
       await _fetchUserRolesAndData();
@@ -234,5 +241,16 @@ class AuthProvider extends ChangeNotifier {
   void clearError() {
     _errorMessage = null;
     notifyListeners();
+  }
+
+  /// Updates user role in Firestore after UserTypeDialog selection.
+  Future<void> updateUserRole(bool isOwner) async {
+    try {
+      await _authService.updateUserRole(isOwner);
+      await _fetchUserRolesAndData();
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Error updating user role: $e');
+    }
   }
 }

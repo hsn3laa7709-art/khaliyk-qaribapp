@@ -328,10 +328,10 @@
   "requiredDeposit": "Required Reservation Fee",
   "noBookings": "No bookings found",
   "booked": "Booked",
-  "idVerificationTitle": "Required for Confirmation",
+  "idVerificationTitle": "Personal ID Card",
   "idVerificationDesc": "",
-  "idFront": "Front",
-  "idBack": "Back",
+  "idFront": "Front of Card",
+  "idBack": "Back of Card",
   "tapToUpload": "Tap to Upload",
   "uploadingImages": "Uploading images...",
   "uploadIdError": "Please upload ID photos (front and back) to continue",
@@ -376,5 +376,13 @@
   "privacyPolicyTitle": "Prices and Payment Mechanism",
   "privacyPolicyContent": "The \"Khaleek Areeb\" application offers a range of paid services aimed at facilitating the housing search and advertising experience, such as premium property listings, paid subscriptions, and in-app advertising services.\n\nPrices vary based on the service or package selected, and the final price is clearly displayed to the user before completing the purchase within the application.\n\nAll payments are processed exclusively within the mobile application. The website does not provide purchasing or direct payment options, as its role is limited to displaying information and policies only.\n\nTo ensure the security of your financial data, all transactions are processed through a secured and certified electronic payment company (such as Paymob), using protection and encryption systems that guarantee the confidentiality and security of your banking information.\n\nIf you have any inquiries regarding payment or prices, you can contact us via the contact details provided within the application or website.",
   "websiteTitle": "Website",
-  "websiteContent": "For more information and details, you can visit our website."
+  "websiteContent": "For more information and details, you can visit our website.",
+  "refundPolicyTitle": "Refund Policy",
+  "refundPolicyContent": "Users have the right to request a refund within 7 days if the paid service is not provided or activated.\n\nRefund requests are reviewed by the Khaleek Areeb support team.\n\nIf the refund request is approved, the amount will be returned to the original payment method within 3-7 business days.\n\nRefunds cannot be requested if the service has already been delivered or used.\n\nFor refund requests, please contact us via email.",
+  "contactInfoTitle": "Contact Information",
+  "contactInfoContent": "If you have any questions or refund requests, please contact us:\n\nEmail: devx.agency7@gmail.com\nPhone: 01026064819",
+  "businessAddressTitle": "Business Address",
+  "businessAddressContent": "Khaleek Areeb\nCairo, Egypt",
+  "aboutAppTitle": "About Khaleek Areeb",
+  "aboutAppContent": "Khaleek Areeb is a platform that helps university students find housing and shared accommodations near them across Egypt. The platform connects students with property owners to facilitate the housing search process."
 }

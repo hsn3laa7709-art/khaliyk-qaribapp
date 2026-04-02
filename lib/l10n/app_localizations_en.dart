@@ -908,16 +908,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get booked => 'Booked';
 
   @override
-  String get idVerificationTitle => 'Required for Confirmation';
+  String get idVerificationTitle => 'Personal ID Card';
 
   @override
   String get idVerificationDesc => '';
 
   @override
-  String get idFront => 'Front';
+  String get idFront => 'Front of Card';
 
   @override
-  String get idBack => 'Back';
+  String get idBack => 'Back of Card';
 
   @override
   String get tapToUpload => 'Tap to Upload';
@@ -1023,4 +1023,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get websiteContent =>
       'For more information and details, you can visit our website.';
+
+  @override
+  String get refundPolicyTitle => 'Refund Policy';
+
+  @override
+  String get refundPolicyContent =>
+      'Users have the right to request a refund within 7 days if the paid service is not provided or activated.\n\nRefund requests are reviewed by the Khaleek Areeb support team.\n\nIf the refund request is approved, the amount will be returned to the original payment method within 3-7 business days.\n\nRefunds cannot be requested if the service has already been delivered or used.\n\nFor refund requests, please contact us via email.';
+
+  @override
+  String get contactInfoTitle => 'Contact Information';
+
+  @override
+  String get contactInfoContent =>
+      'If you have any questions or refund requests, please contact us:\n\nEmail: devx.agency7@gmail.com\nPhone: 01026064819';
+
+  @override
+  String get businessAddressTitle => 'Business Address';
+
+  @override
+  String get businessAddressContent => 'Khaleek Areeb\nCairo, Egypt';
+
+  @override
+  String get aboutAppTitle => 'About Khaleek Areeb';
+
+  @override
+  String get aboutAppContent =>
+      'Khaleek Areeb is a platform that helps university students find housing and shared accommodations near them across Egypt. The platform connects students with property owners to facilitate the housing search process.';
 }

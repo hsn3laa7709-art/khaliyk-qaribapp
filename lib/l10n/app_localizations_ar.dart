@@ -906,16 +906,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get booked => 'تم الحجز';
 
   @override
-  String get idVerificationTitle => 'مطلوب للتأكيد';
+  String get idVerificationTitle => 'البطاقة الشخصية';
 
   @override
   String get idVerificationDesc => '';
 
   @override
-  String get idFront => 'وجه';
+  String get idFront => 'وجه البطاقة';
 
   @override
-  String get idBack => 'خلف';
+  String get idBack => 'خلف البطاقة';
 
   @override
   String get tapToUpload => 'إضغط للرفع';
@@ -1019,4 +1019,31 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get websiteContent =>
       'لمزيد من المعلومات والتفاصيل، يمكنكم زيارة موقعنا الإلكتروني.';
+
+  @override
+  String get refundPolicyTitle => 'سياسة الاسترجاع';
+
+  @override
+  String get refundPolicyContent =>
+      'يحق للمستخدمين المطالبة باسترداد الأموال خلال 7 أيام إذا لم يتم تقديم الخدمة المدفوعة أو تفعيلها.\n\nتتم مراجعة طلبات استرداد الأموال بواسطة فريق دعم خليك قريب.\n\nإذا تمت الموافقة على طلب استرداد الأموال، سيتم إرجاع المبلغ إلى طريقة الدفع الأصلية خلال 3-7 أيام عمل.\n\nلا يحق طلب استرداد الأموال إذا تم تسليم الخدمة أو استخدامها بالفعل.\n\nلطلبات استرداد الأموال، يرجى التواصل معنا عبر البريد الإلكتروني.';
+
+  @override
+  String get contactInfoTitle => 'معلومات التواصل';
+
+  @override
+  String get contactInfoContent =>
+      'إذا كان لديك أي أسئلة أو طلبات استرداد أموال، يرجى التواصل معنا:\n\nالبريد الإلكتروني: devx.agency7@gmail.com\nرقم الهاتف: 01026064819';
+
+  @override
+  String get businessAddressTitle => 'عنوان النشاط';
+
+  @override
+  String get businessAddressContent => 'خليك قريب\nالقاهرة، مصر';
+
+  @override
+  String get aboutAppTitle => 'عن خليك قريب';
+
+  @override
+  String get aboutAppContent =>
+      'خليك قريب هي منصة تساعد طلاب الجامعات في إيجاد سكن ومساكن للإيجار بالقرب منهم في جميع أنحاء مصر. تقوم المنصة بربط الطلاب بأصحاب العقارات لتسهيل عملية البحث عن سكن.';
 }

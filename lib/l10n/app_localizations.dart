@@ -1859,7 +1859,7 @@ abstract class AppLocalizations {
   /// No description provided for @idVerificationTitle.
   ///
   /// In en, this message translates to:
-  /// **'Required for Confirmation'**
+  /// **'Personal ID Card'**
   String get idVerificationTitle;
 
   /// No description provided for @idVerificationDesc.
@@ -1871,13 +1871,13 @@ abstract class AppLocalizations {
   /// No description provided for @idFront.
   ///
   /// In en, this message translates to:
-  /// **'Front'**
+  /// **'Front of Card'**
   String get idFront;
 
   /// No description provided for @idBack.
   ///
   /// In en, this message translates to:
-  /// **'Back'**
+  /// **'Back of Card'**
   String get idBack;
 
   /// No description provided for @tapToUpload.
@@ -2065,6 +2065,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'For more information and details, you can visit our website.'**
   String get websiteContent;
+
+  /// No description provided for @refundPolicyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund Policy'**
+  String get refundPolicyTitle;
+
+  /// No description provided for @refundPolicyContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Users have the right to request a refund within 7 days if the paid service is not provided or activated.\n\nRefund requests are reviewed by the Khaleek Areeb support team.\n\nIf the refund request is approved, the amount will be returned to the original payment method within 3-7 business days.\n\nRefunds cannot be requested if the service has already been delivered or used.\n\nFor refund requests, please contact us via email.'**
+  String get refundPolicyContent;
+
+  /// No description provided for @contactInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Information'**
+  String get contactInfoTitle;
+
+  /// No description provided for @contactInfoContent.
+  ///
+  /// In en, this message translates to:
+  /// **'If you have any questions or refund requests, please contact us:\n\nEmail: devx.agency7@gmail.com\nPhone: 01026064819'**
+  String get contactInfoContent;
+
+  /// No description provided for @businessAddressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Business Address'**
+  String get businessAddressTitle;
+
+  /// No description provided for @businessAddressContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Khaleek Areeb\nCairo, Egypt'**
+  String get businessAddressContent;
+
+  /// No description provided for @aboutAppTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About Khaleek Areeb'**
+  String get aboutAppTitle;
+
+  /// No description provided for @aboutAppContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Khaleek Areeb is a platform that helps university students find housing and shared accommodations near them across Egypt. The platform connects students with property owners to facilitate the housing search process.'**
+  String get aboutAppContent;
 }
 
 class _AppLocalizationsDelegate

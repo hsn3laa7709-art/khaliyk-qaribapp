@@ -26,7 +26,8 @@ class AuthService {
   // ------------------------------------------------------------
   // Google Sign-In
   // ------------------------------------------------------------
-  Future<UserCredential?> signInWithGoogle() async {
+  /// Returns a record with the UserCredential and whether the user is new.
+  Future<({UserCredential? credential, bool isNewUser})> signInWithGoogle() async {
     try {
       // ✅ v7 singleton initialization
       await _googleSignIn.initialize(serverClientId: _webClientId);
@@ -54,6 +55,9 @@ class AuthService {
         credential,
       );
 
+      // ✅ Detect if user is new
+      final bool isNewUser = userCredential.additionalUserInfo?.isNewUser ?? false;
+
       // ✅ Firestore create/update user
       final user = userCredential.user;
       if (user != null) {
@@ -80,7 +84,7 @@ class AuthService {
         }
       }
 
-      return userCredential;
+      return (credential: userCredential, isNewUser: isNewUser);
     } on FirebaseAuthException catch (e, s) {
       debugPrint("Firebase Auth Error: [${e.code}] ${e.message}");
       debugPrint("Stack: $s");
@@ -109,7 +113,8 @@ class AuthService {
     return digest.toString();
   }
 
-  Future<UserCredential?> signInWithApple() async {
+  /// Returns a record with the UserCredential and whether the user is new.
+  Future<({UserCredential? credential, bool isNewUser})> signInWithApple() async {
     try {
       // ✅ Generate nonce for security
       final rawNonce = _generateNonce();
@@ -147,6 +152,9 @@ class AuthService {
       // ✅ Sign in to Firebase with the credential
       final UserCredential userCredential =
           await _auth.signInWithCredential(oauthCredential);
+
+      // ✅ Detect if user is new
+      final bool isNewUser = userCredential.additionalUserInfo?.isNewUser ?? false;
 
       // ✅ Firestore create/update user
       final user = userCredential.user;
@@ -212,7 +220,7 @@ class AuthService {
         }
       }
 
-      return userCredential;
+      return (credential: userCredential, isNewUser: isNewUser);
     } on FirebaseAuthException catch (e, s) {
       // ✅ Account Linking: same email exists with different provider (e.g., Google)
       if (e.code == 'account-exists-with-different-credential' &&
@@ -252,7 +260,7 @@ class AuthService {
             });
           }
 
-          return linkedCred;
+          return (credential: linkedCred, isNewUser: false);
         } catch (linkError) {
           debugPrint("Account linking failed: $linkError");
           // If linking fails, rethrow original Apple error
@@ -335,6 +343,7 @@ class AuthService {
     required String email,
     required String password,
     required String name,
+    bool isOwner = false,
   }) async {
     try {
       final UserCredential userCredential = await _auth
@@ -345,7 +354,7 @@ class AuthService {
           'uid': userCredential.user!.uid,
           'name': name,
           'email': email,
-          'role': 'seeker',
+          'role': isOwner ? 'owner' : 'seeker',
           'provider': 'email',
           'createdAt': FieldValue.serverTimestamp(),
           'lastLoginAt': FieldValue.serverTimestamp(),
@@ -447,6 +456,21 @@ class AuthService {
     } catch (e) {
       debugPrint("getUserData error: $e");
       return null;
+    }
+  }
+
+  /// Updates the user's role in Firestore (called after UserTypeDialog).
+  Future<void> updateUserRole(bool isOwner) async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+
+    try {
+      await _firestore.collection('users').doc(user.uid).update({
+        'role': isOwner ? 'owner' : 'seeker',
+      });
+    } catch (e) {
+      debugPrint("updateUserRole error: $e");
+      rethrow;
     }
   }
 }

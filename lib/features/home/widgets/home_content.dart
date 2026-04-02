@@ -13,6 +13,7 @@ import '../../auth/providers/auth_provider.dart';
 import '../providers/home_provider.dart';
 import 'property_card.dart';
 import 'large_property_card.dart';
+import 'add_property_card.dart';
 import '../screens/university_properties_screen.dart';
 
 import 'package:motareb/core/services/ad_service.dart';
@@ -482,14 +483,26 @@ class HomeContent extends StatelessWidget {
   }
 
   Widget _buildFeaturedList(BuildContext context, List<Property> properties) {
+    final bool isOwner = context.watch<AuthProvider>().isOwner;
+    final int extraCount = isOwner ? 1 : 0;
+
     return SizedBox(
       height: 280,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        itemCount: properties.length,
+        itemCount: properties.length + extraCount,
         separatorBuilder: (_, __) => const SizedBox(width: 15),
         itemBuilder: (context, index) {
-          return PropertyCard(property: properties[index]);
+          // Show AddPropertyCard as the first item for owners
+          if (isOwner && index == 0) {
+            return const AddPropertyCard(
+              width: 220,
+              height: 280,
+              isHorizontal: true,
+            );
+          }
+          final adjustedIndex = isOwner ? index - 1 : index;
+          return PropertyCard(property: properties[adjustedIndex]);
         },
       ),
     );
@@ -499,13 +512,30 @@ class HomeContent extends StatelessWidget {
     BuildContext context,
     List<Property> properties,
   ) {
+    final bool isOwner = context.watch<AuthProvider>().isOwner;
+    final int extraCount = isOwner ? 1 : 0;
     final totalItems =
         properties.length +
-        (properties.length ~/ 5);
+        (properties.length ~/ 5) +
+        extraCount;
 
     return SliverList(
       delegate: SliverChildBuilderDelegate((context, index) {
-        if ((index + 1) % 6 == 0) {
+        // Show AddPropertyCard as first item for owners
+        if (isOwner && index == 0) {
+          return const Padding(
+            padding: EdgeInsets.only(bottom: 15),
+            child: AddPropertyCard(
+              height: 120,
+              isHorizontal: false,
+            ),
+          );
+        }
+
+        // Adjust index for the extra card
+        final adjustedIndex = isOwner ? index - 1 : index;
+
+        if ((adjustedIndex + 1) % 6 == 0) {
           return Padding(
             padding: const EdgeInsets.only(bottom: 15),
             child: AdService().getAdWidget(
@@ -515,7 +545,7 @@ class HomeContent extends StatelessWidget {
           );
         }
 
-        final propertyIndex = index - (index ~/ 6);
+        final propertyIndex = adjustedIndex - (adjustedIndex ~/ 6);
         if (propertyIndex < 0 || propertyIndex >= properties.length)
           return const SizedBox.shrink();
 
@@ -661,7 +691,9 @@ class HomeContent extends StatelessWidget {
     BuildContext context,
     List<Property> properties,
   ) {
-    if (properties.isEmpty) {
+    final bool isOwner = context.watch<AuthProvider>().isOwner;
+
+    if (properties.isEmpty && !isOwner) {
       return [
         SliverToBoxAdapter(
           child: Center(
@@ -673,16 +705,30 @@ class HomeContent extends StatelessWidget {
         ),
       ];
     }
+
+    final int extraCount = isOwner ? 1 : 0;
+
     return [
       SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         sliver: SliverList(
           delegate: SliverChildBuilderDelegate((context, index) {
+            // Show AddPropertyCard as first item for owners
+            if (isOwner && index == 0) {
+              return const Padding(
+                padding: EdgeInsets.only(bottom: 20),
+                child: AddPropertyCard(
+                  height: 250,
+                  isHorizontal: false,
+                ),
+              );
+            }
+            final adjustedIndex = isOwner ? index - 1 : index;
             return Padding(
               padding: const EdgeInsets.only(bottom: 20),
-              child: LargePropertyCard(property: properties[index]),
+              child: LargePropertyCard(property: properties[adjustedIndex]),
             );
-          }, childCount: properties.length),
+          }, childCount: properties.length + extraCount),
         ),
       ),
     ];

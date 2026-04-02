@@ -9,6 +9,7 @@ import '../../../utils/custom_snackbar.dart';
 import '../../../utils/error_handler.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
+import '../widgets/user_type_dialog.dart';
 import '../../home/screens/home_screen.dart';
 
 import 'package:flutter/gestures.dart';
@@ -23,7 +24,7 @@ class SignupScreen extends StatefulWidget {
 
 class _SignupScreenState extends State<SignupScreen> {
   bool _isPasswordVisible = false;
-
+  bool _isOwner = false;
   bool _isConfirmPasswordVisible = false;
   bool _acceptedTerms = false;
 
@@ -66,6 +67,7 @@ class _SignupScreenState extends State<SignupScreen> {
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
         name: _nameController.text.trim(),
+        isOwner: _isOwner,
       );
 
       if (mounted) {
@@ -104,17 +106,31 @@ class _SignupScreenState extends State<SignupScreen> {
 
   Future<void> _signInWithGoogle() async {
     try {
-      await context.read<AuthProvider>().signInWithGoogle();
+      final isNewUser = await context.read<AuthProvider>().signInWithGoogle();
       if (mounted && context.read<AuthProvider>().isAuthenticated) {
-        CustomSnackBar.show(
-          context: context,
-          message: context.loc.googleLoginSuccess,
-          isError: false,
-        );
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const HomeScreen()),
-        );
+        // Show UserTypeDialog for new users
+        if (isNewUser) {
+          final bool? isOwner = await showDialog<bool>(
+            context: context,
+            barrierDismissible: false,
+            builder: (_) => const UserTypeDialog(),
+          );
+          if (isOwner != null && mounted) {
+            await context.read<AuthProvider>().updateUserRole(isOwner);
+          }
+        }
+
+        if (mounted) {
+          CustomSnackBar.show(
+            context: context,
+            message: context.loc.googleLoginSuccess,
+            isError: false,
+          );
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => const HomeScreen()),
+          );
+        }
       }
     } catch (e) {
       if (mounted) {
@@ -129,17 +145,31 @@ class _SignupScreenState extends State<SignupScreen> {
 
   Future<void> _signInWithApple() async {
     try {
-      await context.read<AuthProvider>().signInWithApple();
+      final isNewUser = await context.read<AuthProvider>().signInWithApple();
       if (mounted && context.read<AuthProvider>().isAuthenticated) {
-        CustomSnackBar.show(
-          context: context,
-          message: context.loc.appleLoginSuccess,
-          isError: false,
-        );
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const HomeScreen()),
-        );
+        // Show UserTypeDialog for new users
+        if (isNewUser) {
+          final bool? isOwner = await showDialog<bool>(
+            context: context,
+            barrierDismissible: false,
+            builder: (_) => const UserTypeDialog(),
+          );
+          if (isOwner != null && mounted) {
+            await context.read<AuthProvider>().updateUserRole(isOwner);
+          }
+        }
+
+        if (mounted) {
+          CustomSnackBar.show(
+            context: context,
+            message: context.loc.appleLoginSuccess,
+            isError: false,
+          );
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => const HomeScreen()),
+          );
+        }
       }
     } catch (e) {
       if (mounted) {
@@ -269,11 +299,145 @@ class _SignupScreenState extends State<SignupScreen> {
                   const SizedBox(height: 30),
 
                   // Form
-                  FadeInUp(
+                    FadeInUp(
                     delay: const Duration(milliseconds: 400),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // Toggle: Seeker / Owner
+                        Container(
+                          height: 55,
+                          padding: const EdgeInsets.all(4),
+                          margin: const EdgeInsets.only(bottom: 20),
+                          decoration: BoxDecoration(
+                            color: isDark
+                                ? Colors.white.withOpacity(0.05)
+                                : Colors.grey[100],
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          child: Stack(
+                            children: [
+                              // Animated background indicator
+                              AnimatedAlign(
+                                duration:
+                                    const Duration(milliseconds: 250),
+                                curve: Curves.easeInOut,
+                                alignment: _isOwner
+                                    ? AlignmentDirectional.centerEnd
+                                    : AlignmentDirectional.centerStart,
+                                child: Container(
+                                  width:
+                                      (MediaQuery.of(context).size.width -
+                                              56) /
+                                          2,
+                                  decoration: BoxDecoration(
+                                    color: isDark
+                                        ? Colors.white.withOpacity(0.1)
+                                        : Colors.white,
+                                    borderRadius:
+                                        BorderRadius.circular(12),
+                                    boxShadow: isDark
+                                        ? []
+                                        : [
+                                            BoxShadow(
+                                              color: Colors.black
+                                                  .withOpacity(0.05),
+                                              blurRadius: 5,
+                                              offset:
+                                                  const Offset(0, 2),
+                                            ),
+                                          ],
+                                  ),
+                                ),
+                              ),
+                              // Options row
+                              Row(
+                                children: [
+                                  // Seeker option
+                                  Expanded(
+                                    child: GestureDetector(
+                                      onTap: () => setState(
+                                          () => _isOwner = false),
+                                      behavior:
+                                          HitTestBehavior.opaque,
+                                      child: Center(
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            Icon(
+                                              Icons
+                                                  .person_search_outlined,
+                                              size: 18,
+                                              color: !_isOwner
+                                                  ? Colors.teal
+                                                  : Colors.grey,
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Text(
+                                              context.loc.seekerRole,
+                                              style: GoogleFonts.cairo(
+                                                fontSize: 13,
+                                                fontWeight:
+                                                    FontWeight.bold,
+                                                color: !_isOwner
+                                                    ? (isDark
+                                                        ? Colors.white
+                                                        : Colors
+                                                            .black87)
+                                                    : Colors.grey,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  // Owner option
+                                  Expanded(
+                                    child: GestureDetector(
+                                      onTap: () => setState(
+                                          () => _isOwner = true),
+                                      behavior:
+                                          HitTestBehavior.opaque,
+                                      child: Center(
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            Icon(
+                                              Icons.apartment_rounded,
+                                              size: 18,
+                                              color: _isOwner
+                                                  ? Colors.teal
+                                                  : Colors.grey,
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Text(
+                                              context.loc.ownerRole,
+                                              style: GoogleFonts.cairo(
+                                                fontSize: 13,
+                                                fontWeight:
+                                                    FontWeight.bold,
+                                                color: _isOwner
+                                                    ? (isDark
+                                                        ? Colors.white
+                                                        : Colors
+                                                            .black87)
+                                                    : Colors.grey,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+
                         _buildLabel(context.loc.fullName, isDark),
                         TextField(
                           controller: _nameController,
