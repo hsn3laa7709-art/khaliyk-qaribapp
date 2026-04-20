@@ -2,10 +2,12 @@ import 'dart:ui';
 import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'package:motareb/core/extensions/loc_extension.dart';
 
 import 'signup_screen.dart';
+import '../../home/screens/privacy_policy_screen.dart';
 import '../../home/screens/home_screen.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
@@ -293,7 +295,15 @@ class _LoginScreenState extends State<LoginScreen> {
                             // Signup Link
                             _buildSignupLink(isDark),
 
-                            const Spacer(flex: 1),
+                            // Privacy Policy Link
+                            _buildPrivacyLink(isDark),
+
+                            const SizedBox(height: 8),
+
+                            // Contact Rows
+                            _buildContactRows(isDark),
+
+                            const SizedBox(height: 16),
                           ],
                         ),
                       ),
@@ -669,6 +679,152 @@ class _LoginScreenState extends State<LoginScreen> {
                 fontWeight: FontWeight.bold,
               ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPrivacyLink(bool isDark) {
+    return FadeInUp(
+      delay: const Duration(milliseconds: 950),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            context.loc.registerAgreeTo,
+            style: TextStyle(
+              fontSize: 12,
+              color: isDark ? Colors.grey[400] : Colors.black54,
+            ),
+          ),
+          GestureDetector(
+            onTap: () {
+              Navigator.of(context).push(
+                PageRouteBuilder(
+                  transitionDuration: const Duration(milliseconds: 400),
+                  reverseTransitionDuration:
+                      const Duration(milliseconds: 350),
+                  pageBuilder: (context, animation, secondary) =>
+                      const PrivacyPolicyScreen(),
+                  transitionsBuilder:
+                      (context, animation, secondary, child) {
+                    final tween = Tween(
+                      begin: const Offset(0, 1),
+                      end: Offset.zero,
+                    ).chain(
+                        CurveTween(curve: Curves.easeOutCubic));
+                    return SlideTransition(
+                      position: animation.drive(tween),
+                      child: child,
+                    );
+                  },
+                ),
+              );
+            },
+            child: Text(
+              context.loc.privacyPolicy,
+              style: GoogleFonts.cairo(
+                fontSize: 12,
+                color: Colors.teal,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildContactRows(bool isDark) {
+    final textColor = isDark ? Colors.grey[400]! : Colors.black54;
+    const gradient = LinearGradient(
+      colors: [Color(0xFF39BB5E), Color(0xFF008695)],
+      begin: Alignment.centerLeft,
+      end: Alignment.centerRight,
+    );
+
+    Widget iconWithGradient(IconData icon) => ShaderMask(
+          shaderCallback: (bounds) => gradient.createShader(bounds),
+          child: Icon(icon, color: Colors.white, size: 16),
+        );
+
+    return FadeInUp(
+      delay: const Duration(milliseconds: 1000),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Email & Phone side by side
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // Email
+              GestureDetector(
+                onTap: () async {
+                  final uri = Uri.parse('mailto:khalekqoraeb@gmail.com');
+                  if (await canLaunchUrl(uri)) await launchUrl(uri);
+                },
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    iconWithGradient(Icons.email_outlined),
+                    const SizedBox(width: 4),
+                    Text(
+                      'khalekqoraeb@gmail.com',
+                      style: GoogleFonts.cairo(
+                        fontSize: 11,
+                        color: textColor,
+                        decoration: TextDecoration.underline,
+                        decorationColor: textColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // Separator
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Text('|', style: TextStyle(color: textColor, fontSize: 12)),
+              ),
+              // Phone
+              GestureDetector(
+                onTap: () async {
+                  final uri = Uri.parse('tel:01129455770');
+                  if (await canLaunchUrl(uri)) {
+                    await launchUrl(uri, mode: LaunchMode.externalApplication);
+                  }
+                },
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    iconWithGradient(Icons.phone_outlined),
+                    const SizedBox(width: 4),
+                    Text(
+                      '01129455770',
+                      style: GoogleFonts.cairo(
+                        fontSize: 11,
+                        color: textColor,
+                        decoration: TextDecoration.underline,
+                        decorationColor: textColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          // Address below
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              iconWithGradient(Icons.location_on_outlined),
+              const SizedBox(width: 4),
+              Text(
+                context.loc.addressBeniSuef,
+                style: GoogleFonts.cairo(fontSize: 11, color: textColor),
+              ),
+            ],
           ),
         ],
       ),

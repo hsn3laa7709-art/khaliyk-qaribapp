@@ -12,6 +12,7 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 import '../../chat/providers/chat_provider.dart';
 import '../../chat/models/message_model.dart';
+import '../../chat/screens/report_screen.dart';
 import '../../../core/widgets/ads/banner_ad_widget.dart';
 import 'package:motareb/core/extensions/loc_extension.dart';
 
@@ -24,6 +25,7 @@ class ChatContent extends StatefulWidget {
 
 class _ChatContentState extends State<ChatContent> {
   final TextEditingController _chatController = TextEditingController();
+  final FocusNode _chatFocusNode = FocusNode();
   final ImagePicker _picker = ImagePicker();
 
   // Scroll Controllers for "Jump to Pin" functionality
@@ -43,6 +45,7 @@ class _ChatContentState extends State<ChatContent> {
 
   @override
   void dispose() {
+    _chatFocusNode.dispose();
     _chatController.dispose();
     super.dispose();
   }
@@ -191,17 +194,38 @@ class _ChatContentState extends State<ChatContent> {
                       ],
                     ),
                   ),
+                  IconButton(
+                    icon: const Icon(
+                      Icons.flag_outlined,
+                      color: Color(0xFF008695),
+                      size: 22,
+                    ),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const ReportScreen(),
+                        ),
+                      );
+                    },
+                    tooltip: context.loc.sendReport,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                  ),
                   if (hasPinnedMessages)
-                    IconButton(
-                      icon: const Icon(
-                        Icons.push_pin,
-                        color: Colors.orange,
-                        size: 20,
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: IconButton(
+                        icon: const Icon(
+                          Icons.push_pin,
+                          color: Colors.orange,
+                          size: 20,
+                        ),
+                        onPressed: () => _scrollToNextPinnedMessage(messages),
+                        tooltip: context.loc.jumpToPinned,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
                       ),
-                      onPressed: () => _scrollToNextPinnedMessage(messages),
-                      tooltip: context.loc.jumpToPinned,
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
                     ),
                 ],
               ),
@@ -236,9 +260,15 @@ class _ChatContentState extends State<ChatContent> {
                         ],
                       ),
                     )
-                  : ScrollablePositionedList.builder(
-                      itemScrollController: _itemScrollController,
-                      itemPositionsListener: _itemPositionsListener,
+                  : Listener(
+                      onPointerDown: (_) {
+                        if (_chatFocusNode.hasFocus) {
+                          _chatFocusNode.unfocus();
+                        }
+                      },
+                      child: ScrollablePositionedList.builder(
+                        itemScrollController: _itemScrollController,
+                        itemPositionsListener: _itemPositionsListener,
                       padding: const EdgeInsets.only(
                         top: 10,
                         left: 15,
@@ -292,6 +322,7 @@ class _ChatContentState extends State<ChatContent> {
                         );
                       },
                     ),
+                  ),
             ),
 
             // Input Area
@@ -520,7 +551,12 @@ class _ChatContentState extends State<ChatContent> {
 
   Widget _buildInputArea(bool isLoading) {
     return Container(
-      padding: const EdgeInsets.all(15),
+      padding: EdgeInsets.only(
+        top: 15,
+        left: 15,
+        right: 15,
+        bottom: MediaQuery.of(context).padding.bottom * 0.5 + 65 + 15,
+      ),
       decoration: BoxDecoration(
         color: Theme.of(context).cardTheme.color,
         borderRadius: const BorderRadius.only(
@@ -558,6 +594,7 @@ class _ChatContentState extends State<ChatContent> {
               ),
               child: TextField(
                 controller: _chatController,
+                focusNode: _chatFocusNode,
                 maxLines: 5,
                 minLines: 1,
                 decoration: InputDecoration(

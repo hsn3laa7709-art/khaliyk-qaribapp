@@ -995,6 +995,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get agreeTo => 'أوافق على ';
 
   @override
+  String get registerAgreeTo => 'بالتسجيل أنت توافق على ';
+
+  @override
   String get and => ' و ';
 
   @override
@@ -1032,13 +1035,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get contactInfoContent =>
-      'إذا كان لديك أي أسئلة أو طلبات استرداد أموال، يرجى التواصل معنا:\n\nالبريد الإلكتروني: devx.agency7@gmail.com\nرقم الهاتف: 01026064819';
+      'إذا كان لديك أي أسئلة أو طلبات استرداد أموال، يرجى التواصل معنا:\n\nالبريد الإلكتروني: khalekqoraeb@gmail.com\nرقم الهاتف: 01129455770';
 
   @override
   String get businessAddressTitle => 'عنوان النشاط';
 
   @override
-  String get businessAddressContent => 'خليك قريب\nالقاهرة، مصر';
+  String get businessAddressContent => 'شرق النيل - بني سويف';
 
   @override
   String get aboutAppTitle => 'عن خليك قريب';
@@ -1046,4 +1049,42 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get aboutAppContent =>
       'خليك قريب هي منصة تساعد طلاب الجامعات في إيجاد سكن ومساكن للإيجار بالقرب منهم في جميع أنحاء مصر. تقوم المنصة بربط الطلاب بأصحاب العقارات لتسهيل عملية البحث عن سكن.';
+
+  @override
+  String get sendReport => 'إرسال بلاغ';
+
+  @override
+  String get reportIssueTitle => 'أخبرنا بمشكلتك';
+
+  @override
+  String get reportIssueSubtitle =>
+      'سنقوم بمراجعة بلاغك والرد عليك في أقرب وقت';
+
+  @override
+  String get reportDetailsLabel => 'تفاصيل البلاغ';
+
+  @override
+  String get reportHintText => 'اكتب تفاصيل البلاغ هنا...';
+
+  @override
+  String get submitReportButton => 'إرسال البلاغ';
+
+  @override
+  String get reportEmptyError => 'من فضلك اكتب تفاصيل البلاغ';
+
+  @override
+  String get reportSuccess => 'تم إرسال البلاغ بنجاح ✅';
+
+  @override
+  String get reportSendError => 'حدث خطأ أثناء إرسال البلاغ';
+
+  @override
+  String get chatPolicyTitle => 'سياسة استخدام المحادثات (Chat Policy)';
+
+  @override
+  String get chatPolicyContent =>
+      '١. يُحظر استخدام المحادثات لإرسال لغة مسيئة، محتوى غير لائق، أو الرسائل المزعجة (Spam) أو الإعلانات.\n٢. التطبيق يعتبر وسيطاً للتواصل فقط، وإدارة التطبيق غير مسؤولة عن أي وعود أو اتفاقات مالية تتم بين الطرفين خارج النظام المعتمد للتطبيق.\n٣. يحق للمستخدم الإبلاغ (Report) عن أي محادثة مسيئة. ويحق لإدارة التطبيق الوصول لتلك المحادثات للتحقيق في البلاغات أو النزاعات.\n٤. يُحذر إرسال بيانات مالية أو بنكية حساسة داخل المحادثة، ويتحمل المستخدم مسؤولية ذلك.\n٥. يحق لإدارة التطبيق حظر أو حذف حساب أي مستخدم يثبت إساءته لاستخدام خدمة المحادثة.';
+
+  @override
+  String get addressBeniSuef => 'شرق النيل - بني سويف';
 }

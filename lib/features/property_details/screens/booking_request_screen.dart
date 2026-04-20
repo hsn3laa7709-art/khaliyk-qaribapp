@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../home/screens/privacy_policy_screen.dart';
 
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:provider/provider.dart';
@@ -102,7 +104,9 @@ class _BookingRequestContentState extends State<_BookingRequestContent> {
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Scaffold(
+    return GestureDetector(
+      onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+      child: Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         shape: const RoundedRectangleBorder(
@@ -134,7 +138,65 @@ class _BookingRequestContentState extends State<_BookingRequestContent> {
           onPressed: () => Navigator.pop(context),
         ),
       ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Container(
+            width: double.infinity,
+            height: 55,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(15),
+              gradient: const LinearGradient(
+                colors: [Color(0xFF39BB5E), Color(0xFF008695)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+            child: ElevatedButton(
+              onPressed: provider.isSubmitting
+                  ? null
+                  : () async {
+                      // 1. Validate Form
+                      if (!_formKey.currentState!.validate()) return;
+
+                      // 2. User Info
+                      final user = context.read<AuthProvider>().user;
+                      if (user == null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              context.loc.guestActionRestrictedDesc,
+                            ),
+                          ),
+                        );
+                        return;
+                      }
+
+                      await _showPaymentSummary(context);
+                    },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                shadowColor: Colors.transparent,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(15),
+                ),
+              ),
+              child: provider.isSubmitting
+                  ? const CircularProgressIndicator(color: Colors.white)
+                  : Text(
+                      context.loc.submitRequest, // "دفع العربون وحجز"
+                      style: GoogleFonts.cairo(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+            ),
+          ),
+        ),
+      ),
       body: SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.all(20),
         child: Form(
           key: _formKey,
@@ -620,6 +682,7 @@ class _BookingRequestContentState extends State<_BookingRequestContent> {
               const SizedBox(height: 20),
 
               // ID Upload Section
+              /*
               if (RemoteConfigService().showIdVerification) ...[
                 Container(
                   padding: const EdgeInsets.all(20),
@@ -695,98 +758,18 @@ class _BookingRequestContentState extends State<_BookingRequestContent> {
                   ),
                 ),
               ],
+              */
 
-              const SizedBox(height: 30),
+              //const SizedBox(height: 10),
 
-              // Submit
-              Container(
-                width: double.infinity,
-                height: 55,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(15),
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF39BB5E), Color(0xFF008695)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                ),
-                child: ElevatedButton(
-                  onPressed: provider.isSubmitting
-                      ? null
-                      : () async {
-                          // 1. Validate Form
-                          if (!_formKey.currentState!.validate()) return;
+              // Privacy Policy Contact Card
+              _buildPrivacyContactCard(isDark),
 
-                          // 2. Validate Dates with Provider (Removed)
-                          /*
-                          if (provider.startDate == null ||
-                              provider.endDate == null) {
-                            setState(() => _showDateError = true);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(context.loc.selectDatesError),
-                              ),
-                            );
-                            return;
-                          }
-                          */
-
-                          // 3. User Info
-                          final user = context.read<AuthProvider>().user;
-                          if (user == null) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  context.loc.guestActionRestrictedDesc,
-                                ),
-                              ),
-                            );
-                            return;
-                          }
-
-                          // 4. Validate ID Images
-                          if (RemoteConfigService().showIdVerification) {
-                            if (_idFrontImage == null || _idBackImage == null) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(context.loc.uploadIdError),
-                                ),
-                              );
-                              return;
-                            }
-
-                            // 5. Upload Images if not already uploaded
-                            if (_idFrontUrl == null || _idBackUrl == null) {
-                              await _uploadIdImages();
-                              if (_idFrontUrl == null || _idBackUrl == null)
-                                return; // Error occurred and handled in _uploadIdImages
-                            }
-                          }
-
-                          await _showPaymentSummary(context);
-                        },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    shadowColor: Colors.transparent,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                  ),
-                  child: provider.isSubmitting
-                      ? const CircularProgressIndicator(color: Colors.white)
-                      : Text(
-                          context.loc.submitRequest, // "دفع العربون وحجز"
-                          style: GoogleFonts.cairo(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                ),
-              ),
+              const SizedBox(height: 20),
             ],
           ),
         ),
+      ),
       ),
     );
   }
@@ -1034,6 +1017,7 @@ class _BookingRequestContentState extends State<_BookingRequestContent> {
 
   Future<void> _showPaymentSummary(BuildContext context) async {
     final provider = context.read<BookingRequestProvider>();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final deposit = provider.property.requiredDeposit ?? 0.0;
     final remaining = (provider.price / 2) - deposit;
@@ -1201,7 +1185,9 @@ class _BookingRequestContentState extends State<_BookingRequestContent> {
                 ),
               ],
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 15),
+            _buildContactRows(isDark),
+            const SizedBox(height: 10),
           ],
         ),
       ),
@@ -1230,6 +1216,257 @@ class _BookingRequestContentState extends State<_BookingRequestContent> {
               color: valueColor ?? Theme.of(context).textTheme.bodyLarge?.color,
             ),
           ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPrivacyContactCard(bool isDark) {
+    const gradient = LinearGradient(
+      colors: [Color(0xFF39BB5E), Color(0xFF008695)],
+      begin: Alignment.centerRight,
+      end: Alignment.centerLeft,
+    );
+
+    Widget gradientIcon(IconData icon) => ShaderMask(
+          shaderCallback: (b) => gradient.createShader(b),
+          child: Icon(icon, color: Colors.white, size: 20),
+        );
+
+    final textColor = isDark
+        ? const Color(0xFF9CA3AF) // darkSecondaryText
+        : Colors.black87;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardTheme.color,
+        borderRadius: BorderRadius.circular(16),
+        border: isDark
+            ? Border.all(color: const Color(0xFF2F3640))
+            : null,
+        boxShadow: isDark
+            ? []
+            : [
+                BoxShadow(
+                  color: const Color(0xFF008695).withValues(alpha: 0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header — tappable
+            GestureDetector(
+              onTap: () {
+                Navigator.of(context).push(
+                  PageRouteBuilder(
+                    transitionDuration: const Duration(milliseconds: 400),
+                    reverseTransitionDuration:
+                        const Duration(milliseconds: 350),
+                    pageBuilder: (ctx, anim, sec) =>
+                        const PrivacyPolicyScreen(),
+                    transitionsBuilder: (ctx, anim, sec, child) {
+                      final tween = Tween(
+                        begin: const Offset(0, 1),
+                        end: Offset.zero,
+                      ).chain(CurveTween(curve: Curves.easeOutCubic));
+                      return SlideTransition(
+                        position: anim.drive(tween),
+                        child: child,
+                      );
+                    },
+                  ),
+                );
+              },
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: const BoxDecoration(
+                      gradient: gradient,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.privacy_tip_outlined,
+                      color: Colors.white,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'سياسة الخصوصية',
+                      style: GoogleFonts.cairo(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                        color: Theme.of(context).textTheme.bodyMedium?.color,
+                      ),
+                    ),
+                  ),
+                  const Icon(Icons.arrow_forward_ios,
+                      size: 14, color: Colors.grey),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            Divider(
+              color: isDark
+                  ? const Color(0xFF2F3640)
+                  : Colors.grey.shade200,
+              height: 1,
+            ),
+            const SizedBox(height: 14),
+            // Address
+            Row(
+              children: [
+                gradientIcon(Icons.location_on_outlined),
+                const SizedBox(width: 10),
+                Text(
+                  context.loc.addressBeniSuef,
+                  style: GoogleFonts.cairo(fontSize: 14, color: textColor),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            // Email
+            GestureDetector(
+              onTap: () async {
+                final uri = Uri.parse('mailto:khalekqoraeb@gmail.com');
+                if (await canLaunchUrl(uri)) await launchUrl(uri);
+              },
+              child: Row(
+                children: [
+                  gradientIcon(Icons.email_outlined),
+                  const SizedBox(width: 10),
+                  Text(
+                    'khalekqoraeb@gmail.com',
+                    style: GoogleFonts.cairo(
+                        fontSize: 14, color: textColor),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            // Phone
+            GestureDetector(
+              onTap: () async {
+                final uri = Uri.parse('tel:01129455770');
+                if (await canLaunchUrl(uri)) {
+                  await launchUrl(
+                    uri,
+                    mode: LaunchMode.externalApplication,
+                  );
+                }
+              },
+              child: Row(
+                children: [
+                  gradientIcon(Icons.phone_outlined),
+                  const SizedBox(width: 10),
+                  Text(
+                    '01129455770',
+                    style: GoogleFonts.cairo(
+                        fontSize: 14, color: textColor),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildContactRows(bool isDark) {
+    final textColor = isDark ? Colors.grey[400]! : Colors.black54;
+    const gradient = LinearGradient(
+      colors: [Color(0xFF39BB5E), Color(0xFF008695)],
+      begin: Alignment.centerLeft,
+      end: Alignment.centerRight,
+    );
+
+    Widget iconWithGradient(IconData icon) => ShaderMask(
+          shaderCallback: (bounds) => gradient.createShader(bounds),
+          child: Icon(icon, color: Colors.white, size: 16),
+        );
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Email & Phone side by side
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // Email
+            GestureDetector(
+              onTap: () async {
+                final uri = Uri.parse('mailto:khalekqoraeb@gmail.com');
+                if (await canLaunchUrl(uri)) await launchUrl(uri);
+              },
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  iconWithGradient(Icons.email_outlined),
+                  const SizedBox(width: 4),
+                  Text(
+                    'khalekqoraeb@gmail.com',
+                    style: GoogleFonts.cairo(
+                      fontSize: 11,
+                      color: textColor,
+                      decoration: TextDecoration.underline,
+                      decorationColor: textColor,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Separator
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text('|', style: TextStyle(color: textColor, fontSize: 12)),
+            ),
+            // Phone
+            GestureDetector(
+              onTap: () async {
+                final uri = Uri.parse('tel:01129455770');
+                if (await canLaunchUrl(uri)) {
+                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+                }
+              },
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  iconWithGradient(Icons.phone_outlined),
+                  const SizedBox(width: 4),
+                  Text(
+                    '01129455770',
+                    style: GoogleFonts.cairo(
+                      fontSize: 11,
+                      color: textColor,
+                      decoration: TextDecoration.underline,
+                      decorationColor: textColor,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        // Address below
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            iconWithGradient(Icons.location_on_outlined),
+            const SizedBox(width: 4),
+            Text(
+              context.loc.addressBeniSuef,
+              style: GoogleFonts.cairo(fontSize: 11, color: textColor),
+            ),
+          ],
         ),
       ],
     );

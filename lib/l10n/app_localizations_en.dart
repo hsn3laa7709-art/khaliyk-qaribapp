@@ -998,6 +998,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get agreeTo => 'I agree to ';
 
   @override
+  String get registerAgreeTo => 'By registering, you agree to ';
+
+  @override
   String get and => ' and ';
 
   @override
@@ -1050,4 +1053,42 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aboutAppContent =>
       'Khaleek Areeb is a platform that helps university students find housing and shared accommodations near them across Egypt. The platform connects students with property owners to facilitate the housing search process.';
+
+  @override
+  String get sendReport => 'Send Report';
+
+  @override
+  String get reportIssueTitle => 'Tell us your issue';
+
+  @override
+  String get reportIssueSubtitle =>
+      'We will review your report and respond to you as soon as possible';
+
+  @override
+  String get reportDetailsLabel => 'Report Details';
+
+  @override
+  String get reportHintText => 'Write the details of the report here...';
+
+  @override
+  String get submitReportButton => 'Submit Report';
+
+  @override
+  String get reportEmptyError => 'Please write the report details';
+
+  @override
+  String get reportSuccess => 'Report submitted successfully ✅';
+
+  @override
+  String get reportSendError => 'An error occurred while sending the report';
+
+  @override
+  String get chatPolicyTitle => 'Chat Policy & Guidelines';
+
+  @override
+  String get chatPolicyContent =>
+      '1. Using the chat to send offensive language, inappropriate content, or spam is strictly prohibited.\n2. The app acts solely as a communication platform. The management is not responsible for any promises or financial agreements made outside the app\'s approved systems.\n3. Users have the right to report any offensive chat. App management reserves the right to access these chats to investigate reports or disputes.\n4. Do not share sensitive financial or banking details within the chat; users do so at their own risk.\n5. The management has the right to ban or delete the account of any user proven to have misused the chat service.';
+
+  @override
+  String get addressBeniSuef => 'East Bank - Beni Suef';
 }

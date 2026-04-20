@@ -90,7 +90,7 @@ class AdsController {
     }
     return Platform.isAndroid
         ? 'ca-app-pub-2375099279419840/5691604828' // Production Banner Android
-        : 'ca-app-pub-2375099279419840/5733680850';
+        : 'ca-app-pub-2375099279419840/2354300826';
   }
 
   static String get interstitialAdUnitId {
@@ -101,7 +101,7 @@ class AdsController {
     }
     return Platform.isAndroid
         ? 'ca-app-pub-2375099279419840/5514854314' // Production Interstitial Android
-        : 'ca-app-pub-2375099279419840/7909144406';
+        : 'ca-app-pub-2375099279419840/1025741436';
   }
 
   static String get nativeAdUnitId {
@@ -112,7 +112,7 @@ class AdsController {
     }
     return Platform.isAndroid
         ? 'ca-app-pub-2375099279419840/1300277132' // Production Native Android
-        : 'ca-app-pub-2375099279419840/4688192491';
+        : 'ca-app-pub-2375099279419840/4494213150';
   }
 
   // --- Interstitial Logic ---

@@ -37,6 +37,8 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
   late final WebViewController _controller;
   bool _isLoading = true;
   bool _isVerifying = false; // New state for Dual Confirmation
+  bool _hasHandledResult = false; // Prevent double-firing from onNavigationRequest + onPageFinished
+  bool _canExit = false; // Flag to allow programmatic exit bypassing PopScope
   StreamSubscription? _paymentSubscription;
   StreamSubscription? _bookingSubscription;
 
@@ -139,15 +141,23 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
         (url.contains('txn_response_code') &&
             !url.contains('txn_response_code=0'));
 
-    // If it's a success or failure callback
-    if ((isSuccess || isFailure) && !isPaymobDomain) {
-      if (!_isVerifying) {
-        debugPrint('Confirmed Redirect to: $url - Waiting for Firestore...');
+    // Handle success and failure differently
+    if (!isPaymobDomain && !_hasHandledResult) {
+      if (isSuccess) {
+        // ✅ Success from Paymob → Wait for Firestore confirmation
+        _hasHandledResult = true;
+        debugPrint('Confirmed Redirect (SUCCESS) to: $url - Waiting for Firestore...');
         setState(() {
-          _isVerifying = true; // Show "Verifying from server..." Overlay
+          _isVerifying = true;
         });
+        return true;
+      } else if (isFailure) {
+        // ❌ Failure from Paymob → Immediately show failure sheet
+        _hasHandledResult = true;
+        debugPrint('Confirmed Redirect (FAILURE) to: $url - Showing failure.');
+        _onPaymentFailed();
+        return true;
       }
-      return true; // Stop navigation, the listener will take it from here
     }
 
     return false;
@@ -185,14 +195,11 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (context) => PaymentFailedBottomSheet(
+      builder: (sheetContext) => PaymentFailedBottomSheet(
         onRetry: () {
-          Navigator.pop(context); // Close BottomSheet
-          _controller.reload(); // Reload WebView to try again
-        },
-        onSupport: () {
-          // Add support logic here
-          Navigator.pop(context);
+          Navigator.pop(sheetContext); // Close BottomSheet
+          setState(() => _canExit = true); // Allow exit
+          Navigator.pop(context); // Close WebView screen
         },
       ),
     );
@@ -211,7 +218,7 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
 
     return PopScope(
       // Prevent accidental back navigation during payment or verification
-      canPop: false,
+      canPop: _canExit,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
         _showExitConfirmation();

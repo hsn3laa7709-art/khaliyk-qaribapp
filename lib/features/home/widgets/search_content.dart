@@ -188,7 +188,11 @@ class SearchContent extends StatelessWidget {
               final totalItems = baseCount + (baseCount ~/ 3) + extraCount;
 
               return ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                padding: EdgeInsets.only(
+                  left: 20,
+                  right: 20,
+                  bottom: 65 + 20 + MediaQuery.of(context).padding.bottom + 20,
+                ),
                 itemCount: totalItems,
                 itemBuilder: (context, index) {
                   // Show AddPropertyCard as first item for owners

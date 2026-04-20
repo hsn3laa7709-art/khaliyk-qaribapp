@@ -2018,6 +2018,12 @@ abstract class AppLocalizations {
   /// **'I agree to '**
   String get agreeTo;
 
+  /// No description provided for @registerAgreeTo.
+  ///
+  /// In en, this message translates to:
+  /// **'By registering, you agree to '**
+  String get registerAgreeTo;
+
   /// No description provided for @and.
   ///
   /// In en, this message translates to:
@@ -2113,6 +2119,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Khaleek Areeb is a platform that helps university students find housing and shared accommodations near them across Egypt. The platform connects students with property owners to facilitate the housing search process.'**
   String get aboutAppContent;
+
+  /// No description provided for @sendReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Report'**
+  String get sendReport;
+
+  /// No description provided for @reportIssueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us your issue'**
+  String get reportIssueTitle;
+
+  /// No description provided for @reportIssueSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We will review your report and respond to you as soon as possible'**
+  String get reportIssueSubtitle;
+
+  /// No description provided for @reportDetailsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Report Details'**
+  String get reportDetailsLabel;
+
+  /// No description provided for @reportHintText.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the details of the report here...'**
+  String get reportHintText;
+
+  /// No description provided for @submitReportButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit Report'**
+  String get submitReportButton;
+
+  /// No description provided for @reportEmptyError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please write the report details'**
+  String get reportEmptyError;
+
+  /// No description provided for @reportSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Report submitted successfully ✅'**
+  String get reportSuccess;
+
+  /// No description provided for @reportSendError.
+  ///
+  /// In en, this message translates to:
+  /// **'An error occurred while sending the report'**
+  String get reportSendError;
+
+  /// No description provided for @chatPolicyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat Policy & Guidelines'**
+  String get chatPolicyTitle;
+
+  /// No description provided for @chatPolicyContent.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Using the chat to send offensive language, inappropriate content, or spam is strictly prohibited.\n2. The app acts solely as a communication platform. The management is not responsible for any promises or financial agreements made outside the app\'s approved systems.\n3. Users have the right to report any offensive chat. App management reserves the right to access these chats to investigate reports or disputes.\n4. Do not share sensitive financial or banking details within the chat; users do so at their own risk.\n5. The management has the right to ban or delete the account of any user proven to have misused the chat service.'**
+  String get chatPolicyContent;
+
+  /// No description provided for @addressBeniSuef.
+  ///
+  /// In en, this message translates to:
+  /// **'East Bank - Beni Suef'**
+  String get addressBeniSuef;
 }
 
 class _AppLocalizationsDelegate

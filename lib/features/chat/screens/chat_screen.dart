@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:motareb/features/chat/models/message_model.dart';
 import 'package:motareb/features/chat/providers/chat_provider.dart';
+import 'package:motareb/features/chat/screens/report_screen.dart';
 import 'package:motareb/core/widgets/ads/banner_ad_widget.dart';
 import 'package:provider/provider.dart';
 import 'package:animate_do/animate_do.dart';
@@ -28,6 +29,7 @@ class ChatScreen extends StatefulWidget {
 
 class _ChatScreenState extends State<ChatScreen> {
   final TextEditingController _chatController = TextEditingController();
+  final FocusNode _chatFocusNode = FocusNode();
   final ImagePicker _picker = ImagePicker();
 
   // Scroll Controllers for "Jump to Pin" functionality
@@ -43,10 +45,20 @@ class _ChatScreenState extends State<ChatScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<ChatProvider>().initUserChat();
     });
+    // Dismiss keyboard on scroll
+    _itemPositionsListener.itemPositions.addListener(_dismissKeyboard);
+  }
+
+  void _dismissKeyboard() {
+    if (_chatFocusNode.hasFocus) {
+      _chatFocusNode.unfocus();
+    }
   }
 
   @override
   void dispose() {
+    _itemPositionsListener.itemPositions.removeListener(_dismissKeyboard);
+    _chatFocusNode.dispose();
     _chatController.dispose();
     super.dispose();
   }
@@ -137,50 +149,57 @@ class _ChatScreenState extends State<ChatScreen> {
                     ? const Center(child: Text('حدث خطأ'))
                     : (messages.isEmpty)
                     ? const Center(child: Text('ابدأ المحادثة مع الدعم الفني'))
-                    : ScrollablePositionedList.builder(
-                        itemScrollController: _itemScrollController,
-                        itemPositionsListener: _itemPositionsListener,
-                        padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-                        reverse: true,
-                        itemCount: messages.length,
-                        itemBuilder: (context, index) {
-                          final msg = messages[index];
-                          final currentUserId = context
-                              .read<ChatProvider>()
-                              .currentUserId;
-                          final isMe = msg.senderId == currentUserId;
-
-                          // Date Grouping
-                          bool showDate = false;
-                          if (index == messages.length - 1) {
-                            showDate = true;
-                          } else {
-                            final nextMsg = messages[index + 1];
-                            final currentDay = DateTime(
-                              msg.timestamp.year,
-                              msg.timestamp.month,
-                              msg.timestamp.day,
-                            );
-                            final nextDay = DateTime(
-                              nextMsg.timestamp.year,
-                              nextMsg.timestamp.month,
-                              nextMsg.timestamp.day,
-                            );
-                            if (currentDay != nextDay) {
-                              showDate = true;
-                            }
+                    : Listener(
+                        onPointerDown: (_) {
+                          if (_chatFocusNode.hasFocus) {
+                            _chatFocusNode.unfocus();
                           }
-
-                          return Column(
-                            children: [
-                              if (showDate) _buildDateHeader(msg.timestamp),
-                              if (msg.type == MessageType.system)
-                                _buildSystemMessage(msg)
-                              else
-                                _buildMessageBubble(context, msg, isMe),
-                            ],
-                          );
                         },
+                        child: ScrollablePositionedList.builder(
+                          itemScrollController: _itemScrollController,
+                          itemPositionsListener: _itemPositionsListener,
+                          padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+                          reverse: true,
+                          itemCount: messages.length,
+                          itemBuilder: (context, index) {
+                            final msg = messages[index];
+                            final currentUserId = context
+                                .read<ChatProvider>()
+                                .currentUserId;
+                            final isMe = msg.senderId == currentUserId;
+
+                            // Date Grouping
+                            bool showDate = false;
+                            if (index == messages.length - 1) {
+                              showDate = true;
+                            } else {
+                              final nextMsg = messages[index + 1];
+                              final currentDay = DateTime(
+                                msg.timestamp.year,
+                                msg.timestamp.month,
+                                msg.timestamp.day,
+                              );
+                              final nextDay = DateTime(
+                                nextMsg.timestamp.year,
+                                nextMsg.timestamp.month,
+                                nextMsg.timestamp.day,
+                              );
+                              if (currentDay != nextDay) {
+                                showDate = true;
+                              }
+                            }
+
+                            return Column(
+                              children: [
+                                if (showDate) _buildDateHeader(msg.timestamp),
+                                if (msg.type == MessageType.system)
+                                  _buildSystemMessage(msg)
+                                else
+                                  _buildMessageBubble(context, msg, isMe),
+                              ],
+                            );
+                          },
+                        ),
                       ),
               ),
               _buildInputArea(chatProvider.isLoading),
@@ -218,6 +237,16 @@ class _ChatScreenState extends State<ChatScreen> {
       centerTitle: true,
       iconTheme: IconThemeData(color: Theme.of(context).iconTheme.color),
       actions: [
+        IconButton(
+          icon: const Icon(Icons.flag_outlined, color: Color(0xFF008695)),
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ReportScreen()),
+            );
+          },
+          tooltip: 'إرسال بلاغ',
+        ),
         if (hasPinned)
           IconButton(
             icon: const Icon(Icons.push_pin, color: Colors.orange),
@@ -483,6 +512,8 @@ class _ChatScreenState extends State<ChatScreen> {
                 ),
                 child: TextField(
                   controller: _chatController,
+                  focusNode: _chatFocusNode,
+                  onTapOutside: (_) => _chatFocusNode.unfocus(),
                   maxLines: 5,
                   minLines: 1,
                   decoration: InputDecoration(

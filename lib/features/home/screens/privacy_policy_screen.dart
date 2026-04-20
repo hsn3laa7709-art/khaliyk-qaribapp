@@ -3,7 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:motareb/core/theme/app_theme.dart';
 import 'package:motareb/core/extensions/loc_extension.dart';
-
+import 'package:flutter/gestures.dart';
 class PrivacyPolicyScreen extends StatelessWidget {
   const PrivacyPolicyScreen({super.key});
 
@@ -53,6 +53,14 @@ class PrivacyPolicyScreen extends StatelessWidget {
                   await launchUrl(Uri.parse(url));
                 }
               },
+            ),
+            const SizedBox(height: 20),
+            _buildSectionCard(
+              context,
+              title: context.loc.chatPolicyTitle,
+              icon: Icons.chat_bubble_outline,
+              content: context.loc.chatPolicyContent,
+              isDark: isDark,
             ),
             const SizedBox(height: 20),
             _buildSectionCard(
@@ -164,18 +172,66 @@ class PrivacyPolicyScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
-            Text(
-              content,
-              style: GoogleFonts.cairo(
-                fontSize: 14,
-                height: 1.8,
-                color: isDark ? Colors.grey[300] : Colors.grey[700],
-              ),
-              textAlign: TextAlign.justify,
-            ),
+            _buildContentText(content, isDark, context),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildContentText(String content, bool isDark, BuildContext context) {
+    final style = GoogleFonts.cairo(
+      fontSize: 14,
+      height: 1.8,
+      color: isDark ? Colors.grey[300] : Colors.grey[700],
+    );
+    final linkStyle = GoogleFonts.cairo(
+      fontSize: 14,
+      height: 1.8,
+      color: const Color(0xFF008695),
+      fontWeight: FontWeight.bold,
+      decoration: TextDecoration.underline,
+      decorationColor: const Color(0xFF008695),
+    );
+
+    if (!content.contains('01129455770') && !content.contains('khalekqoraeb@gmail.com')) {
+      return Text(content, style: style, textAlign: TextAlign.justify);
+    }
+
+    final spans = <TextSpan>[];
+    String temp = content;
+
+    void extractLink(String link, String url) {
+      if (!temp.contains(link)) return;
+      final parts = temp.split(link);
+      if (parts[0].isNotEmpty) {
+        spans.add(TextSpan(text: parts[0], style: style));
+      }
+      spans.add(TextSpan(
+        text: link,
+        style: linkStyle,
+        recognizer: TapGestureRecognizer()
+          ..onTap = () async {
+            final uri = Uri.parse(url);
+            if (await canLaunchUrl(uri)) {
+              await launchUrl(uri, mode: LaunchMode.externalApplication);
+            }
+          },
+      ));
+      temp = parts.sublist(1).join(link);
+    }
+
+    // Extract email then phone
+    extractLink('khalekqoraeb@gmail.com', 'mailto:khalekqoraeb@gmail.com');
+    extractLink('01129455770', 'tel:01129455770');
+
+    if (temp.isNotEmpty) {
+      spans.add(TextSpan(text: temp, style: style));
+    }
+
+    return RichText(
+      textAlign: TextAlign.justify,
+      text: TextSpan(children: spans),
     );
   }
 }

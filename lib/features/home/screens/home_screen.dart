@@ -70,19 +70,14 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
             ),
-            // Dynamic Content Body with Padding
+            // Dynamic Content Body - Full Screen
             Positioned.fill(
-              child: Padding(
-                padding: EdgeInsets.only(
-                  bottom: 65 + 20 + MediaQuery.of(context).padding.bottom + 10,
-                ),
-                child: _buildBody(homeProvider.selectedIndex),
-              ),
+              child: _buildBody(homeProvider.selectedIndex),
             ),
 
             // Bottom Navigation Bar
             Positioned(
-              bottom: 20 + MediaQuery.of(context).padding.bottom,
+              bottom: MediaQuery.of(context).padding.bottom * 0.5,
               left: 20,
               right: 20,
               child: const CustomNavBar(),

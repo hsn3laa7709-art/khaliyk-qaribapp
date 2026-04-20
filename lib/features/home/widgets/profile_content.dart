@@ -348,6 +348,11 @@ class _ProfileContentState extends State<ProfileContent> {
 
                       const SizedBox(height: 40),
 
+                      // Contact Info Card (Privacy Policy)
+                      _buildContactInfoCard(context, isDark),
+
+                      const SizedBox(height: 24),
+
                       // 5. Large Footer Logo
                       FadeInUp(
                         duration: const Duration(milliseconds: 800),
@@ -398,7 +403,7 @@ class _ProfileContentState extends State<ProfileContent> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 120),
+                      SizedBox(height: 65 + 20 + MediaQuery.of(context).padding.bottom + 20),
                     ],
                   ),
                 ),
@@ -612,6 +617,199 @@ class _ProfileContentState extends State<ProfileContent> {
         ),
         Text(label, style: GoogleFonts.cairo(color: Colors.grey, fontSize: 12)),
       ],
+    );
+  }
+
+  Widget _buildContactInfoCard(BuildContext context, bool isDark) {
+    return FadeInUp(
+      duration: const Duration(milliseconds: 600),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 15),
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardTheme.color,
+          borderRadius: BorderRadius.circular(16),
+          border: isDark ? Border.all(color: AppTheme.darkBorder) : null,
+          boxShadow: isDark
+              ? []
+              : [
+                  BoxShadow(
+                    color: const Color(0xFF008695).withValues(alpha: 0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, 5),
+                  ),
+                ],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header — tappable → opens PrivacyPolicyScreen
+              GestureDetector(
+                onTap: () {
+                  Navigator.of(context).push(
+                    PageRouteBuilder(
+                      transitionDuration:
+                          const Duration(milliseconds: 400),
+                      reverseTransitionDuration:
+                          const Duration(milliseconds: 350),
+                      pageBuilder: (context, animation, secondary) =>
+                          const PrivacyPolicyScreen(),
+                      transitionsBuilder:
+                          (context, animation, secondary, child) {
+                        final tween = Tween(
+                          begin: const Offset(0, 1),
+                          end: Offset.zero,
+                        ).chain(CurveTween(curve: Curves.easeOutCubic));
+                        return SlideTransition(
+                          position: animation.drive(tween),
+                          child: child,
+                        );
+                      },
+                    ),
+                  );
+                },
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: const BoxDecoration(
+                        gradient: AppTheme.primaryGradient,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.privacy_tip_outlined,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        context.loc.privacyPolicy,
+                        style: GoogleFonts.cairo(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                          color:
+                              Theme.of(context).textTheme.bodyMedium?.color,
+                        ),
+                      ),
+                    ),
+                    const Icon(
+                      Icons.arrow_forward_ios,
+                      size: 14,
+                      color: Colors.grey,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              Divider(
+                color: isDark
+                    ? AppTheme.darkBorder
+                    : Colors.grey.shade200,
+                height: 1,
+              ),
+              const SizedBox(height: 14),
+              // Address Row
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ShaderMask(
+                    shaderCallback: (bounds) =>
+                        AppTheme.primaryGradient.createShader(bounds),
+                    child: const Icon(
+                      Icons.location_on_outlined,
+                      color: Colors.white,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    context.loc.addressBeniSuef,
+                    style: GoogleFonts.cairo(
+                      fontSize: 14,
+                      color: isDark
+                          ? AppTheme.darkSecondaryText
+                          : Colors.black87,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              // Email Row
+              GestureDetector(
+                onTap: () async {
+                  final uri =
+                      Uri.parse('mailto:khalekqoraeb@gmail.com');
+                  if (await canLaunchUrl(uri)) {
+                    await launchUrl(uri);
+                  }
+                },
+                child: Row(
+                  children: [
+                    ShaderMask(
+                      shaderCallback: (bounds) =>
+                          AppTheme.primaryGradient.createShader(bounds),
+                      child: const Icon(
+                        Icons.email_outlined,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      'khalekqoraeb@gmail.com',
+                      style: GoogleFonts.cairo(
+                        fontSize: 14,
+                        color: isDark
+                            ? AppTheme.darkSecondaryText
+                            : Colors.black87,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+              // Phone Row
+              GestureDetector(
+                onTap: () async {
+                  final uri = Uri.parse('tel:01129455770');
+                  if (await canLaunchUrl(uri)) {
+                    await launchUrl(
+                      uri,
+                      mode: LaunchMode.externalApplication,
+                    );
+                  }
+                },
+                child: Row(
+                  children: [
+                    ShaderMask(
+                      shaderCallback: (bounds) =>
+                          AppTheme.primaryGradient.createShader(bounds),
+                      child: const Icon(
+                        Icons.phone_outlined,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      '01129455770',
+                      style: GoogleFonts.cairo(
+                        fontSize: 14,
+                        color: isDark
+                            ? AppTheme.darkSecondaryText
+                            : Colors.black87,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

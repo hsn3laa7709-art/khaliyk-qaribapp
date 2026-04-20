@@ -51,7 +51,10 @@ class HomeContent extends StatelessWidget {
         }
         return true;
       },
-      child: CustomScrollView(
+      child: GestureDetector(
+        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+        child: CustomScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         slivers: [
           SliverPadding(
             padding: EdgeInsets.only(
@@ -79,8 +82,13 @@ class HomeContent extends StatelessWidget {
                 child: Center(child: CircularProgressIndicator()),
               ),
             ),
-          const SliverPadding(padding: EdgeInsets.only(bottom: 20)),
+          SliverPadding(
+            padding: EdgeInsets.only(
+              bottom: 65 + 20 + MediaQuery.of(context).padding.bottom + 20,
+            ),
+          ),
         ],
+      ),
       ),
     );
   }

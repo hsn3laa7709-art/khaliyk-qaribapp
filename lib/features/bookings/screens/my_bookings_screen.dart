@@ -105,12 +105,11 @@ class _BookingTimelineCard extends StatelessWidget {
     // Expiry
     final expiresAtTimestamp = data['expiresAt'] as Timestamp?;
     final expiresAt = expiresAtTimestamp?.toDate();
-    /*
-    String expiryText = "";
-    if (expiresAt != null) {
-      expiryText = DateFormat('yyyy/MM/dd hh:mm a').format(expiresAt);
+    
+    bool isExpired = status == 'expired';
+    if (!isExpired && expiresAt != null) {
+      isExpired = expiresAt.isBefore(DateTime.now());
     }
-    */
 
     return Container(
       margin: const EdgeInsets.only(bottom: 24),
@@ -240,11 +239,11 @@ class _BookingTimelineCard extends StatelessWidget {
                           padding: const EdgeInsets.only(top: 8.0),
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppTheme.brandPrimary,
+                              backgroundColor: isExpired ? Colors.grey : AppTheme.brandPrimary,
                               minimumSize: const Size(double.infinity, 30),
                               padding: const EdgeInsets.symmetric(vertical: 5),
                             ),
-                            onPressed: () {
+                            onPressed: isExpired ? null : () {
                               // Navigate to Payment or call function
                               // For simplicity, user might need to go to details page or trigger here
                               // Ideally trigger 'createRemainingPayment' logic here or navigate
@@ -651,7 +650,7 @@ class CountdownTimer extends StatefulWidget {
 }
 
 class _CountdownTimerState extends State<CountdownTimer> {
-  late Timer _timer;
+  Timer? _timer;
   Duration _duration = Duration.zero;
 
   @override
@@ -673,13 +672,13 @@ class _CountdownTimerState extends State<CountdownTimer> {
       setState(() {
         _duration = Duration.zero;
       });
-      _timer.cancel();
+      _timer?.cancel();
     }
   }
 
   @override
   void dispose() {
-    _timer.cancel();
+    _timer?.cancel();
     super.dispose();
   }
 
